@@ -34,6 +34,59 @@ export default function LiveVideoTestingPage({ setRoute }) {
   const pollIntervalRef = useRef(null);
   const fileInputRef = useRef(null);
 
+  const [processedJobs, setProcessedJobs] = useState([]);
+  const [activeJobId, setActiveJobId] = useState('JOB-CAM01-155508');
+
+  // Load available processed jobs from backend and auto-load video_20261013_155508
+  useEffect(() => {
+    fetch('/api/v1/video-testing/jobs')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const completed = data.filter((j) => j.status === 'COMPLETED' && j.video_relative_url);
+          setProcessedJobs(completed);
+
+          // Find video_20261013_155508 or JOB-CAM01-155508
+          const target = completed.find(
+            (j) => j.job_id === 'JOB-CAM01-155508' || j.video_name?.includes('155508')
+          ) || completed[0];
+
+          if (target) {
+            setActiveJobId(target.job_id);
+            setJobState({
+              status: target.status,
+              stage: target.stage || 'COMPLETED',
+              stage_label: target.stage_label || 'AI video processing and database ingestion complete.',
+              progress_percent: 100,
+              job_id: target.job_id,
+              metrics: target.metrics,
+              video_url: target.video_relative_url,
+              error: null,
+            });
+            if (target.camera_id) setSelectedCameraId(target.camera_id);
+          }
+        }
+      })
+      .catch((err) => {
+        console.warn('Failed to load processed jobs list:', err);
+      });
+  }, []);
+
+  const handleSelectProcessedJob = (job) => {
+    setActiveJobId(job.job_id);
+    setJobState({
+      status: job.status,
+      stage: job.stage || 'COMPLETED',
+      stage_label: job.stage_label || 'AI video processing and database ingestion complete.',
+      progress_percent: 100,
+      job_id: job.job_id,
+      metrics: job.metrics,
+      video_url: job.video_relative_url,
+      error: null,
+    });
+    if (job.camera_id) setSelectedCameraId(job.camera_id);
+  };
+
   // Load real cameras from FastAPI backend
   useEffect(() => {
     getCameras()
@@ -316,6 +369,100 @@ export default function LiveVideoTestingPage({ setRoute }) {
               Test Another Video
             </button>
           )}
+        </div>
+      </div>
+
+      {/* Processed Multi-Camera Feeds Banner */}
+      <div style={{
+        backgroundColor: '#ffffff',
+        borderRadius: '8px',
+        border: '1px solid #d0dbe7',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+        padding: '1rem 1.25rem',
+        marginBottom: '1.25rem',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '12px'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{
+            width: '36px',
+            height: '36px',
+            borderRadius: '6px',
+            backgroundColor: '#003366',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#ffffff'
+          }}>
+            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>video_library</span>
+          </div>
+          <div>
+            <div style={{ fontSize: '13px', fontWeight: 800, color: '#001e40', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Processed Optical Surveillance Feeds
+            </div>
+            <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+              Select an uploaded &amp; AI-processed video feed to inspect live detections, plate recognition, and Re-ID tracks.
+            </div>
+          </div>
+        </div>
+
+        {/* Action Buttons for the 3 processed videos */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {[
+            { id: 'JOB-CAM01-155508', name: 'video_20261013_155508.mp4', cam: 'CAM_01', title: 'Video 1 (CAM_01 • Avinashi Rd)', badge: '45 Tracks • TN34T2858' },
+            { id: 'JOB-CAM02-155602', name: 'video_20261013_155602.mp4', cam: 'CAM_02', title: 'Video 2 (CAM_02 • Central)', badge: '48 Tracks • TN34L0981' },
+            { id: 'JOB-CAM03-155532', name: 'VID20261013155532.mp4', cam: 'CAM_03', title: 'Video 3 (CAM_03 • Junction)', badge: '221 Tracks • 7 Plates' }
+          ].map((item) => {
+            const isSelected = activeJobId === item.id || jobState.job_id === item.id || jobState.video_name === item.name;
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  const job = processedJobs.find((j) => j.job_id === item.id || j.video_name?.includes(item.name.replace('.mp4', '')));
+                  if (job) {
+                    handleSelectProcessedJob(job);
+                  } else {
+                    handleSelectProcessedJob({
+                      status: 'COMPLETED',
+                      stage: 'COMPLETED',
+                      stage_label: 'AI video processing and database ingestion complete.',
+                      progress_percent: 100,
+                      job_id: item.id,
+                      camera_id: item.cam,
+                      video_name: item.name,
+                      video_relative_url: `/api/v1/video-testing/jobs/${item.id}/video`,
+                    });
+                  }
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '8px 14px',
+                  borderRadius: '6px',
+                  border: isSelected ? '2px solid #003366' : '1px solid #cbd5e1',
+                  backgroundColor: isSelected ? 'rgba(0, 51, 102, 0.08)' : '#ffffff',
+                  color: isSelected ? '#001e40' : '#475569',
+                  fontWeight: isSelected ? 800 : 600,
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                  boxShadow: isSelected ? '0 1px 3px rgba(0, 51, 102, 0.15)' : 'none',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: '18px', color: isSelected ? '#003366' : '#94a3b8' }}>
+                  {isSelected ? 'play_circle' : 'smart_display'}
+                </span>
+                <div style={{ textAlign: 'left' }}>
+                  <div>{item.title}</div>
+                  <div style={{ fontSize: '10px', color: isSelected ? '#003366' : '#64748b', fontWeight: 500 }}>{item.badge}</div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 

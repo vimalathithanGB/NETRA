@@ -154,66 +154,97 @@ export default function CamerasPage() {
             </div>
 
             {/* Live Camera Canvas with HUD Overlays */}
-            <div style={{
-              position: 'relative',
-              height: '420px',
-              backgroundColor: '#0f172a',
-              backgroundImage: `url('https://lh3.googleusercontent.com/aida-public/AB6AXuDocl6ay--j8pqhOmgC9HCjTlFmbxdsck5CVgGzxg7wplMwgxTZTRHrMjvXgL30117PMsVWFTADJrFtAwELPQB8rlYvc6rN3MybElQcwXdXQ6duazVfOzZ2ClifjYbMrh7N1EV5BoOSMzwTzUSog2sVwrsw6K-5oaWPFqBa2pjIpcj6CNzp1wZNmf7WuGo3SgiZBdkiAM1FbyMO2EGpB8toMnaf7_H6YRYV2OQPB9tFdh961ZmwEbeoww')`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}>
-              {/* Dark optical vignette */}
-              <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0, 20, 40, 0.35)' }} />
+            {(() => {
+              const cid = (activeCam.id || '').toUpperCase().replace('-', '_');
+              let streamUrl = null;
+              if (cid.includes('CAM_01') || cid.includes('CAM_001')) streamUrl = '/api/v1/video-testing/jobs/JOB-CAM01-155508/video';
+              else if (cid.includes('CAM_02') || cid.includes('CAM_002')) streamUrl = '/api/v1/video-testing/jobs/JOB-CAM02-155602/video';
+              else if (cid.includes('CAM_03') || cid.includes('CAM_003')) streamUrl = '/api/v1/video-testing/jobs/JOB-CAM03-155532/video';
 
-              {/* Top HUD Overlay */}
-              <div style={{
-                position: 'absolute',
-                top: '12px',
-                left: '12px',
-                backgroundColor: 'rgba(10, 25, 47, 0.85)',
-                backdropFilter: 'blur(6px)',
-                padding: '6px 12px',
-                borderRadius: '4px',
-                border: '1px solid rgba(56, 189, 248, 0.3)',
-                color: '#ffffff',
-                fontSize: '11px',
-                fontFamily: 'var(--font-mono)'
-              }}>
-                <div>REC ● LIVE OPTICAL STREAM</div>
-                <div style={{ color: '#38bdf8', fontSize: '10px' }}>
-                  NODE: {activeCam.id} | CORRIDOR: {activeCam.roadName}
-                </div>
-              </div>
+              return (
+                <div style={{
+                  position: 'relative',
+                  height: '420px',
+                  backgroundColor: '#0f172a',
+                  overflow: 'hidden'
+                }}>
+                  {streamUrl ? (
+                    <video
+                      key={streamUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      controls
+                      style={{ width: '100%', height: '100%', objectFit: 'contain', backgroundColor: '#050c18' }}
+                      src={streamUrl}
+                    />
+                  ) : (
+                    <div style={{
+                      width: '100%',
+                      height: '100%',
+                      backgroundImage: `url('https://lh3.googleusercontent.com/aida-public/AB6AXuDocl6ay--j8pqhOmgC9HCjTlFmbxdsck5CVgGzxg7wplMwgxTZTRHrMjvXgL30117PMsVWFTADJrFtAwELPQB8rlYvc6rN3MybElQcwXdXQ6duazVfOzZ2ClifjYbMrh7N1EV5BoOSMzwTzUSog2sVwrsw6K-5oaWPFqBa2pjIpcj6CNzp1wZNmf7WuGo3SgiZBdkiAM1FbyMO2EGpB8toMnaf7_H6YRYV2OQPB9tFdh961ZmwEbeoww')`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center',
+                      position: 'relative'
+                    }}>
+                      <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0, 20, 40, 0.35)' }} />
+                    </div>
+                  )}
 
-              {/* Bottom Real-time Stream Status — Prepared for dynamic AI bounding boxes */}
-              <div style={{
-                position: 'absolute',
-                bottom: '12px',
-                left: '12px',
-                right: '12px',
-                backgroundColor: 'rgba(10, 25, 47, 0.85)',
-                backdropFilter: 'blur(6px)',
-                padding: '8px 12px',
-                borderRadius: '4px',
-                border: '1px solid rgba(56, 189, 248, 0.25)',
-                color: '#e2e8f0',
-                fontSize: '11px',
-                fontFamily: 'var(--font-mono)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '8px'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '9999px', backgroundColor: '#22c55e' }} className="animate-pulse-subtle" />
-                  <span>STREAM READY FOR NODE {activeCam.id} ({activeCam.roadName})</span>
+                  {/* Top HUD Overlay */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '12px',
+                    left: '12px',
+                    backgroundColor: 'rgba(10, 25, 47, 0.85)',
+                    backdropFilter: 'blur(6px)',
+                    padding: '6px 12px',
+                    borderRadius: '4px',
+                    border: '1px solid rgba(56, 189, 248, 0.3)',
+                    color: '#ffffff',
+                    fontSize: '11px',
+                    fontFamily: 'var(--font-mono)',
+                    pointerEvents: 'none'
+                  }}>
+                    <div>REC ● LIVE OPTICAL STREAM</div>
+                    <div style={{ color: '#38bdf8', fontSize: '10px' }}>
+                      NODE: {activeCam.id} | CORRIDOR: {activeCam.roadName}
+                    </div>
+                  </div>
+
+                  {/* Bottom Real-time Stream Status */}
+                  <div style={{
+                    position: 'absolute',
+                    bottom: '12px',
+                    left: '12px',
+                    right: '12px',
+                    backgroundColor: 'rgba(10, 25, 47, 0.85)',
+                    backdropFilter: 'blur(6px)',
+                    padding: '8px 12px',
+                    borderRadius: '4px',
+                    border: '1px solid rgba(56, 189, 248, 0.25)',
+                    color: '#e2e8f0',
+                    fontSize: '11px',
+                    fontFamily: 'var(--font-mono)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '8px',
+                    pointerEvents: 'none'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ width: '8px', height: '8px', borderRadius: '9999px', backgroundColor: '#22c55e' }} className="animate-pulse-subtle" />
+                      <span>{streamUrl ? `LIVE INFERENCE ACTIVE ON NODE ${activeCam.id}` : `STREAM READY FOR NODE ${activeCam.id}`} ({activeCam.roadName})</span>
+                    </div>
+                    <div style={{ color: '#94a3b8', fontSize: '10.5px' }}>
+                      COORDS: {activeCam.latitude?.toFixed(4)}°N, {activeCam.longitude?.toFixed(4)}°E
+                    </div>
+                  </div>
                 </div>
-                <div style={{ color: '#94a3b8', fontSize: '10.5px' }}>
-                  COORDS: {activeCam.latitude?.toFixed(4)}°N, {activeCam.longitude?.toFixed(4)}°E
-                </div>
-              </div>
-            </div>
+              );
+            })()}
 
             {/* Camera Metadata Telemetry Strip */}
             <div style={{

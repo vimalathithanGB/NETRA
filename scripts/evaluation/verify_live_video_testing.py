@@ -25,7 +25,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 from typing import Dict, Any, List
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = PROJECT_ROOT / "backend"
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 RUNS_PHASE2 = PROJECT_ROOT / "runs" / "phase2"
@@ -248,7 +248,9 @@ def test_7_phase1_regression() -> Dict[str, Any]:
     if not python_exe.exists():
         python_exe = Path(sys.executable)
 
-    script_path = PROJECT_ROOT / "scripts" / "eval_checkpoint8_full_regression.py"
+    script_path = PROJECT_ROOT / "scripts" / "evaluation" / "eval_checkpoint8_full_regression.py"
+    if not script_path.exists():
+        script_path = PROJECT_ROOT / "scripts" / "eval_checkpoint8_full_regression.py"
     if not script_path.exists():
         return {"status": "SKIPPED", "reason": "eval_checkpoint8_full_regression.py not found"}
 

@@ -2,8 +2,9 @@ import json
 from pathlib import Path
 from collections import defaultdict
 
-ocr_path = Path("runs/checkpoint3/checkpoint3_ocr_metrics.json")
-assoc_path = Path("runs/checkpoint3/checkpoint3_association_metrics.json")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+ocr_path = PROJECT_ROOT / "runs/checkpoint3/checkpoint3_ocr_metrics.json"
+assoc_path = PROJECT_ROOT / "runs/checkpoint3/checkpoint3_association_metrics.json"
 
 with open(ocr_path) as f:
     ocr_data = json.load(f)

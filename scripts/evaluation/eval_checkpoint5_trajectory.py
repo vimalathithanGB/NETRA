@@ -23,7 +23,7 @@ import numpy as np
 import yaml
 
 # Project root
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 CAMERAS_CONFIG_PATH = PROJECT_ROOT / "configs" / "cameras.yaml"

@@ -11,8 +11,9 @@ import shutil
 from pathlib import Path
 from PIL import Image
 
-SRC_DIR = Path(r"datasets/indian licence plate.v1i.yolov8").resolve()
-DST_DIR = Path(r"datasets/indian_license_plate_clean").resolve()
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+SRC_DIR = (PROJECT_ROOT / r"datasets/indian licence plate.v1i.yolov8").resolve()
+DST_DIR = (PROJECT_ROOT / r"datasets/indian_license_plate_clean").resolve()
 
 SPLITS = ["train", "valid", "test"]
 

@@ -291,6 +291,50 @@ async def create_video_testing_job(
     }
 
 
+@router.get("/jobs")
+def list_video_testing_jobs():
+    """
+    List all processed video testing jobs and outputs.
+    """
+    jobs = []
+    if RUNS_DIR.exists():
+        for job_folder in sorted(RUNS_DIR.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+            if not job_folder.is_dir():
+                continue
+            state_file = job_folder / "job_state.json"
+            if state_file.exists():
+                try:
+                    with open(state_file, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    jobs.append(data)
+                except Exception:
+                    pass
+    return jobs
+
+
+@router.get("/outputs/{video_stem}/video")
+def get_output_video_stream(video_stem: str):
+    """
+    Stream video directly from data/outputs/<video_stem>/annotated_video.mp4.
+    """
+    outputs_dir = PROJECT_ROOT / "data" / "outputs" / video_stem
+    web_video = outputs_dir / "annotated_video.mp4"
+    raw_video = outputs_dir / "raw_annotated.mp4"
+
+    target_video = web_video if web_video.exists() else raw_video
+    if not target_video.exists():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Output video '{video_stem}' not found.",
+        )
+
+    return FileResponse(
+        path=str(target_video),
+        media_type="video/mp4",
+        filename=f"{video_stem}_annotated.mp4",
+    )
+
+
 @router.get("/jobs/{job_id}")
 def get_video_testing_job_status(job_id: str):
     """
@@ -338,3 +382,4 @@ def get_processed_video(job_id: str):
         media_type="video/mp4",
         filename=f"{job_id}_annotated.mp4",
     )
+

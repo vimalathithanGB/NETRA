@@ -30,7 +30,7 @@ from collections import defaultdict
 from typing import Dict, List, Any, Optional, Tuple
 
 # Project root
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 # Paths to manifests

@@ -1,0 +1,456 @@
+/* ==========================================================================
+   NETRA MAPLIBRE VEHICLE TRACKING MAP STYLES
+   Tactical God's Eye View HUD with Google Maps-inspired 2D Street Basemap
+   ========================================================================== */
+
+.netra-maplibre-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background-color: #071426;
+  overflow: hidden;
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.netra-map-canvas-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.netra-map-canvas-wrapper .maplibregl-canvas-container,
+.netra-map-canvas-wrapper .maplibregl-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+/* ------------------------------------------------------------- */
+/* Custom Camera Marker Pins                                     */
+/* ------------------------------------------------------------- */
+.netra-cam-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transform: translate(-50%, -100%);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 10;
+}
+
+.netra-cam-marker:hover {
+  transform: translate(-50%, -108%) scale(1.12);
+  z-index: 50;
+}
+
+.netra-cam-pin {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #001e40;
+  border: 2px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 30, 60, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.netra-cam-pin .material-symbols-outlined {
+  font-family: 'Material Symbols Outlined' !important;
+  font-size: 16px;
+  color: #38bdf8;
+  line-height: 1;
+}
+
+.netra-cam-status-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+}
+
+.netra-cam-status-dot.online {
+  background-color: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+}
+
+.netra-cam-status-dot.warning {
+  background-color: #f59e0b;
+  box-shadow: 0 0 6px #f59e0b;
+}
+
+.netra-cam-status-dot.offline {
+  background-color: #ef4444;
+}
+
+.netra-cam-label {
+  margin-top: 3px;
+  background: rgba(10, 20, 38, 0.92);
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* Highlighted Camera (Part of Vehicle Sightings) */
+.netra-cam-marker.observed .netra-cam-pin {
+  background: #0284c7;
+  border-color: #ffffff;
+  box-shadow: 0 0 16px rgba(2, 132, 199, 0.65), 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.netra-cam-marker.observed .netra-cam-label {
+  background: #0284c7;
+  border-color: #bae6fd;
+  color: #ffffff;
+}
+
+/* Sequence badge on camera pin */
+.netra-cam-seq-badge {
+  position: absolute;
+  bottom: -4px;
+  right: -6px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #ff7a1a;
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* Latest Sighting Camera Pin (Pulsing Amber/Red) */
+.netra-cam-marker.latest-seen .netra-cam-pin {
+  background: #ea580c;
+  border-color: #ffffff;
+  animation: netraPulseRing 1.8s infinite;
+}
+
+.netra-cam-marker.latest-seen .netra-cam-label {
+  background: #ea580c;
+  color: #ffffff;
+}
+
+@keyframes netraPulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.7), 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(234, 88, 12, 0), 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(234, 88, 12, 0), 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* ------------------------------------------------------------- */
+/* Predicted Egress Destination Badges                           */
+/* ------------------------------------------------------------- */
+.netra-egress-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1.5px solid;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.netra-egress-badge:hover {
+  transform: translate(-50%, -55%) scale(1.08);
+}
+
+.netra-egress-pct {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  font-size: 9.5px;
+}
+
+/* ------------------------------------------------------------- */
+/* Custom MapLibre Popups (Tactical Dark Card)                   */
+/* ------------------------------------------------------------- */
+.netra-maplibre-container .maplibregl-popup-content {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 16px rgba(56, 189, 248, 0.15);
+  font-size: 12px;
+  max-width: 290px;
+}
+
+.netra-maplibre-container .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: #0f172a;
+}
+.netra-maplibre-container .maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: #0f172a;
+}
+.netra-maplibre-container .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: #0f172a;
+}
+.netra-maplibre-container .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: #0f172a;
+}
+
+.netra-maplibre-container .maplibregl-popup-close-button {
+  color: #94a3b8;
+  font-size: 16px;
+  padding: 4px 8px;
+  outline: none;
+}
+
+.netra-maplibre-container .maplibregl-popup-close-button:hover {
+  color: #ffffff;
+  background: transparent;
+}
+
+/* ------------------------------------------------------------- */
+/* Floating God's Eye Tactical HUD Controls (Right)              */
+/* ------------------------------------------------------------- */
+.netra-floating-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.netra-hud-card {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.netra-hud-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  outline: none;
+  position: relative;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.netra-hud-btn:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.netra-hud-btn.active {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.netra-hud-btn .material-symbols-outlined {
+  font-family: 'Material Symbols Outlined' !important;
+  font-size: 19px;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------- */
+/* Floating Route Legend & Telemetry HUD                         */
+/* ------------------------------------------------------------- */
+.netra-map-legend {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 45;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 8px 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  max-width: 290px;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  color: #f1f5f9;
+  font-size: 11px;
+}
+
+.netra-legend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+.netra-legend-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #38bdf8;
+  letter-spacing: 0.5px;
+}
+
+.netra-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+
+.netra-legend-line {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.netra-legend-line.dashed {
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor,
+    currentColor 5px,
+    transparent 5px,
+    transparent 8px
+  );
+  height: 3px;
+}
+
+.netra-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------- */
+/* Crosshair Reticle Overlay (God's Eye View aesthetic)          */
+/* ------------------------------------------------------------- */
+.netra-map-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+  z-index: 35;
+  opacity: 0.3;
+  transition: opacity 0.2s ease;
+}
+
+.netra-maplibre-container:hover .netra-map-reticle {
+  opacity: 0.55;
+}
+
+.netra-map-reticle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: #38bdf8;
+  transform: translateX(-50%);
+}
+
+.netra-map-reticle::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: #38bdf8;
+  transform: translateY(-50%);
+}
+
+.netra-map-reticle-ring {
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed rgba(56, 189, 248, 0.6);
+  border-radius: 50%;
+}
+
+/* Bottom Telemetry HUD Bar */
+.netra-map-bottom-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.netra-hud-badge {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 6px;
+  backdrop-filter: blur(12px);
+  padding: 4px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.netra-hud-badge-label {
+  color: #38bdf8;
+  font-weight: 700;
+  font-size: 9.5px;
+  text-transform: uppercase;
+}

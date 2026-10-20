@@ -13,11 +13,12 @@ export default function Footer() {
   return (
     <footer style={{
       width: '100%',
-      backgroundColor: '#0a192f',
-      color: '#cbd5e1',
-      borderTop: '3px solid #003366',
+      backgroundColor: '#050D1B',
+      color: '#9DB0C9',
+      borderTop: '1px solid rgba(0, 200, 255, 0.15)',
       padding: '1.25rem 0',
       marginTop: 'auto',
+      flexShrink: 0,
       fontSize: '11.5px'
     }}>
       <div className="container-gov" style={{
@@ -60,13 +61,13 @@ export default function Footer() {
                   textDecoration: 'none',
                   transition: 'color 0.15s'
                 }}
-                onMouseOver={(e) => { e.currentTarget.style.color = '#38bdf8'; }}
-                onMouseOut={(e) => { e.currentTarget.style.color = '#94a3b8'; }}
+                onMouseOver={(e) => { e.currentTarget.style.color = '#00C8FF'; }}
+                onMouseOut={(e) => { e.currentTarget.style.color = '#9DB0C9'; }}
               >
                 {link.label}
               </a>
               {idx < footerLinks.length - 1 && (
-                <span style={{ color: '#334155' }}>|</span>
+                <span style={{ color: 'rgba(255, 255, 255, 0.15)' }}>|</span>
               )}
             </React.Fragment>
           ))}

@@ -1,0 +1,375 @@
+/* ==========================================================================
+   GOD'S EYE VIEW — 3D GLOBE UI STYLING
+   Tactical Glassmorphism, Neon Cyan Accents, and Floating Controls
+   ========================================================================== */
+
+:root {
+  --gev-bg-dark: #0a0a0f;
+  --gev-glass-bg: rgba(12, 12, 20, 0.78);
+  --gev-glass-border: rgba(255, 255, 255, 0.12);
+  --gev-glass-border-hover: rgba(0, 212, 255, 0.5);
+  --gev-accent: #00d4ff;
+  --gev-accent-glow: rgba(0, 212, 255, 0.35);
+  --gev-text-primary: #e8eaed;
+  --gev-text-secondary: rgba(232, 234, 237, 0.65);
+  --gev-text-dim: rgba(232, 234, 237, 0.4);
+  --gev-font-mono: 'JetBrains Mono', monospace;
+  --gev-font-sans: 'Inter', sans-serif;
+  --gev-btn-radius: 8px;
+}
+
+.godeye-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 480px;
+  background-color: var(--gev-bg-dark);
+  overflow: hidden;
+  border-radius: inherit;
+  user-select: none;
+}
+
+.godeye-cesium-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.godeye-cesium-wrapper .cesium-viewer {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.godeye-cesium-wrapper .cesium-widget canvas {
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+/* Hide default unwanted Cesium widgets */
+.cesium-viewer-bottom,
+.cesium-viewer-toolbar,
+.cesium-viewer-animationContainer,
+.cesium-viewer-timelineContainer {
+  display: none !important;
+}
+
+/* Floating Top-Center Actions Bar */
+.godeye-top-actions {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--gev-glass-bg);
+  border: 1px solid var(--gev-glass-border);
+  border-radius: 30px;
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 16px rgba(0, 212, 255, 0.1);
+}
+
+.godeye-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--gev-text-primary);
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+  position: relative;
+}
+
+.godeye-action-btn:hover {
+  background: rgba(0, 212, 255, 0.15);
+  border-color: var(--gev-glass-border-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px var(--gev-accent-glow);
+}
+
+.godeye-action-btn.active {
+  background: rgba(0, 212, 255, 0.22);
+  border-color: var(--gev-accent);
+  color: var(--gev-accent);
+  box-shadow: 0 0 14px var(--gev-accent-glow);
+}
+
+.godeye-action-btn .material-symbols-outlined {
+  font-size: 19px;
+}
+
+/* Compass Needle with dynamic CSS rotation */
+.godeye-compass-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.godeye-compass-n {
+  position: absolute;
+  top: 1px;
+  font-size: 8px;
+  font-family: var(--gev-font-mono);
+  font-weight: 800;
+  color: var(--gev-accent);
+  pointer-events: none;
+}
+
+.godeye-compass-needle {
+  font-size: 18px !important;
+  color: var(--gev-accent);
+  transition: transform 0.08s linear;
+  display: inline-block;
+}
+
+.godeye-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 2px;
+}
+
+/* Map Stack Selector Segment */
+.godeye-stack-segment {
+  display: flex;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 20px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.godeye-stack-chip {
+  padding: 4px 10px;
+  font-size: 10.5px;
+  font-family: var(--gev-font-mono);
+  font-weight: 600;
+  color: var(--gev-text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.godeye-stack-chip:hover {
+  color: #ffffff;
+}
+
+.godeye-stack-chip.active {
+  background: var(--gev-accent);
+  color: #05131e;
+  font-weight: 700;
+  box-shadow: 0 0 10px var(--gev-accent-glow);
+}
+
+/* Zoom Controls (Top Right) */
+.godeye-zoom-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--gev-glass-bg);
+  border: 1px solid var(--gev-glass-border);
+  border-radius: 8px;
+  padding: 4px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.godeye-zoom-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--gev-text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.godeye-zoom-btn:hover {
+  background: rgba(0, 212, 255, 0.15);
+  border-color: var(--gev-glass-border-hover);
+  color: #ffffff;
+}
+
+/* Center Crosshair Reticle Overlay */
+.godeye-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.35;
+  transition: opacity 0.2s ease;
+}
+
+.godeye-container:hover .godeye-crosshair {
+  opacity: 0.65;
+}
+
+.godeye-crosshair::before,
+.godeye-crosshair::after {
+  content: '';
+  position: absolute;
+  background: var(--gev-accent);
+}
+
+.godeye-crosshair::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.godeye-crosshair::after {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.godeye-crosshair-ring {
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed rgba(0, 212, 255, 0.6);
+  border-radius: 50%;
+}
+
+/* Bottom HUD Readout Bar */
+.godeye-bottom-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.godeye-telemetry-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 12px;
+  background: rgba(10, 15, 28, 0.82);
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  border-radius: 6px;
+  backdrop-filter: blur(12px);
+  font-family: var(--gev-font-mono);
+  font-size: 11px;
+  color: var(--gev-text-primary);
+  pointer-events: auto;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.godeye-telemetry-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.godeye-telemetry-label {
+  color: var(--gev-accent);
+  font-weight: 700;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.godeye-telemetry-val {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* Attribution Credits Container */
+.godeye-credits {
+  font-family: var(--gev-font-sans);
+  font-size: 10px;
+  color: var(--gev-text-dim);
+  background: rgba(10, 15, 28, 0.65);
+  padding: 4px 8px;
+  border-radius: 4px;
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.godeye-credits a {
+  color: var(--gev-text-secondary);
+  text-decoration: none;
+}
+
+.godeye-credits a:hover {
+  color: var(--gev-accent);
+  text-decoration: underline;
+}
+
+/* Loading Overlay */
+.godeye-loader {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 15, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transition: opacity 0.3s ease;
+}
+
+.godeye-loader-spinner {
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(0, 212, 255, 0.15);
+  border-top-color: var(--gev-accent);
+  border-radius: 50%;
+  animation: godeyeSpin 0.9s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+.godeye-loader-text {
+  font-family: var(--gev-font-mono);
+  font-size: 11.5px;
+  color: var(--gev-accent);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+@keyframes godeyeSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -53,13 +53,13 @@ export default function CamerasPage() {
       {/* Title Bar */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#00677d', letterSpacing: '0.06em' }}>
+          <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#00C8FF', letterSpacing: '0.08em' }}>
             Optical Surveillance Network
           </div>
-          <h1 style={{ fontSize: '22px', fontWeight: 800, color: '#001e40', margin: 0 }}>
+          <h1 style={{ fontSize: '22px', fontWeight: 800, color: '#EAF2FF', margin: 0 }}>
             Live Camera Feeds &amp; Node Matrix
           </h1>
-          <p style={{ fontSize: '12.5px', color: '#64748b', margin: '2px 0 0 0' }}>
+          <p style={{ fontSize: '12.5px', color: '#9DB0C9', margin: '3px 0 0 0' }}>
             Multi-corridor real-time video surveillance feeds with automated vehicle detection overlays
           </p>
         </div>
@@ -69,18 +69,18 @@ export default function CamerasPage() {
             value={selectedCorridor}
             onChange={(e) => setSelectedCorridor(e.target.value)}
             style={{
-              padding: '6px 12px',
-              borderRadius: '6px',
-              border: '1px solid #cbd5e1',
+              padding: '7px 14px',
+              borderRadius: '8px',
+              border: '1px solid rgba(0, 200, 255, 0.25)',
               fontSize: '12px',
-              backgroundColor: '#ffffff',
-              color: '#1e293b',
+              backgroundColor: '#0D1B2D',
+              color: '#EAF2FF',
               fontWeight: 600,
               outline: 'none'
             }}
           >
             {uniqueCorridors.map((corridor) => (
-              <option key={corridor} value={corridor}>
+              <option key={corridor} value={corridor} style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>
                 {corridor}
               </option>
             ))}
@@ -90,15 +90,15 @@ export default function CamerasPage() {
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            backgroundColor: '#ecfdf5',
-            color: '#065f46',
-            border: '1px solid #a7f3d0',
-            padding: '5px 10px',
-            borderRadius: '6px',
+            backgroundColor: 'rgba(0, 200, 255, 0.12)',
+            color: '#00C8FF',
+            border: '1px solid rgba(0, 200, 255, 0.3)',
+            padding: '6px 12px',
+            borderRadius: '8px',
             fontSize: '11.5px',
             fontWeight: 700
           }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#059669' }} className="animate-pulse-subtle" />
+            <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#00C8FF' }} className="animate-pulse-subtle" />
             <span>{camList.length} Active Feeds</span>
           </span>
         </div>
@@ -106,12 +106,12 @@ export default function CamerasPage() {
 
       {isLoading ? (
         <div style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '8px',
-          border: '1px solid #d0dbe7',
+          backgroundColor: '#0D1B2D',
+          borderRadius: '12px',
+          border: '1px solid rgba(0, 200, 255, 0.15)',
           padding: '3rem',
           textAlign: 'center',
-          color: '#64748b'
+          color: '#9DB0C9'
         }}>
           Connecting to NETRA Video Matrix &amp; Camera Records...
         </div>
@@ -121,17 +121,18 @@ export default function CamerasPage() {
           {/* Left 8 Cols: Main Active Feed Preview */}
           <div style={{
             gridColumn: 'span 8',
-            backgroundColor: '#ffffff',
-            borderRadius: '8px',
-            border: '1px solid #d0dbe7',
+            backgroundColor: '#0D1B2D',
+            borderRadius: '12px',
+            border: '1px solid rgba(0, 200, 255, 0.2)',
             overflow: 'hidden',
-            boxShadow: '0 2px 6px rgba(0, 30, 60, 0.04)'
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)'
           }}>
             {/* Feed Header */}
             <div style={{
-              padding: '10px 16px',
-              backgroundColor: '#0a192f',
-              color: '#ffffff',
+              padding: '12px 16px',
+              backgroundColor: '#050D1B',
+              borderBottom: '1px solid rgba(0, 200, 255, 0.15)',
+              color: '#EAF2FF',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -139,15 +140,15 @@ export default function CamerasPage() {
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ width: '7px', height: '7px', borderRadius: '9999px', backgroundColor: '#ef4444' }} className="animate-pulse-subtle" />
-                <strong style={{ fontFamily: 'var(--font-mono)' }}>{activeCam.id}</strong>
-                <span style={{ color: '#94a3b8' }}>•</span>
-                <span>{activeCam.location}</span>
+                <strong style={{ fontFamily: 'var(--font-mono)', color: '#00C8FF' }}>{activeCam.id}</strong>
+                <span style={{ color: '#9DB0C9' }}>•</span>
+                <span style={{ color: '#EAF2FF' }}>{activeCam.location}</span>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '11px', color: '#94a3b8' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '11px', color: '#9DB0C9' }}>
                 <span>FPS: <strong style={{ color: '#4ade80' }}>{activeCam.fps}</strong></span>
-                <span>Limit: <strong style={{ color: '#38bdf8' }}>{activeCam.speedLimitKmh} km/h</strong></span>
-                <span style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)', padding: '2px 6px', borderRadius: '4px', color: '#ffffff' }}>
+                <span>Limit: <strong style={{ color: '#00C8FF' }}>{activeCam.speedLimitKmh} km/h</strong></span>
+                <span style={{ backgroundColor: 'rgba(0, 200, 255, 0.12)', border: '1px solid rgba(0, 200, 255, 0.25)', padding: '2px 8px', borderRadius: '4px', color: '#00C8FF' }}>
                   {activeCam.edgeModel}
                 </span>
               </div>
@@ -165,7 +166,7 @@ export default function CamerasPage() {
                 <div style={{
                   position: 'relative',
                   height: '420px',
-                  backgroundColor: '#0f172a',
+                  backgroundColor: '#071426',
                   overflow: 'hidden'
                 }}>
                   {streamUrl ? (
@@ -188,7 +189,7 @@ export default function CamerasPage() {
                       backgroundPosition: 'center',
                       position: 'relative'
                     }}>
-                      <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0, 20, 40, 0.35)' }} />
+                      <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(7, 20, 38, 0.45)' }} />
                     </div>
                   )}
 
@@ -197,18 +198,18 @@ export default function CamerasPage() {
                     position: 'absolute',
                     top: '12px',
                     left: '12px',
-                    backgroundColor: 'rgba(10, 25, 47, 0.85)',
+                    backgroundColor: 'rgba(5, 13, 27, 0.9)',
                     backdropFilter: 'blur(6px)',
                     padding: '6px 12px',
-                    borderRadius: '4px',
-                    border: '1px solid rgba(56, 189, 248, 0.3)',
-                    color: '#ffffff',
+                    borderRadius: '6px',
+                    border: '1px solid rgba(0, 200, 255, 0.35)',
+                    color: '#EAF2FF',
                     fontSize: '11px',
                     fontFamily: 'var(--font-mono)',
                     pointerEvents: 'none'
                   }}>
                     <div>REC ● LIVE OPTICAL STREAM</div>
-                    <div style={{ color: '#38bdf8', fontSize: '10px' }}>
+                    <div style={{ color: '#00C8FF', fontSize: '10px' }}>
                       NODE: {activeCam.id} | CORRIDOR: {activeCam.roadName}
                     </div>
                   </div>
@@ -219,12 +220,12 @@ export default function CamerasPage() {
                     bottom: '12px',
                     left: '12px',
                     right: '12px',
-                    backgroundColor: 'rgba(10, 25, 47, 0.85)',
+                    backgroundColor: 'rgba(5, 13, 27, 0.9)',
                     backdropFilter: 'blur(6px)',
                     padding: '8px 12px',
-                    borderRadius: '4px',
-                    border: '1px solid rgba(56, 189, 248, 0.25)',
-                    color: '#e2e8f0',
+                    borderRadius: '6px',
+                    border: '1px solid rgba(0, 200, 255, 0.3)',
+                    color: '#EAF2FF',
                     fontSize: '11px',
                     fontFamily: 'var(--font-mono)',
                     display: 'flex',
@@ -238,7 +239,7 @@ export default function CamerasPage() {
                       <span style={{ width: '8px', height: '8px', borderRadius: '9999px', backgroundColor: '#22c55e' }} className="animate-pulse-subtle" />
                       <span>{streamUrl ? `LIVE INFERENCE ACTIVE ON NODE ${activeCam.id}` : `STREAM READY FOR NODE ${activeCam.id}`} ({activeCam.roadName})</span>
                     </div>
-                    <div style={{ color: '#94a3b8', fontSize: '10.5px' }}>
+                    <div style={{ color: '#00C8FF', fontSize: '10.5px' }}>
                       COORDS: {activeCam.latitude?.toFixed(4)}°N, {activeCam.longitude?.toFixed(4)}°E
                     </div>
                   </div>
@@ -249,24 +250,24 @@ export default function CamerasPage() {
             {/* Camera Metadata Telemetry Strip */}
             <div style={{
               padding: '12px 16px',
-              backgroundColor: '#f8fafc',
-              borderTop: '1px solid #e2e8f0',
+              backgroundColor: '#071426',
+              borderTop: '1px solid rgba(0, 200, 255, 0.15)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '12px',
-              color: '#475569',
+              color: '#9DB0C9',
               flexWrap: 'wrap',
               gap: '8px'
             }}>
               <div>
-                <strong>Road Corridor:</strong> {activeCam.roadName}
+                <strong style={{ color: '#EAF2FF' }}>Road Corridor:</strong> {activeCam.roadName}
               </div>
               <div>
-                <strong>Speed Limit:</strong> {activeCam.speedLimitKmh} km/h
+                <strong style={{ color: '#EAF2FF' }}>Speed Limit:</strong> {activeCam.speedLimitKmh} km/h
               </div>
               <div>
-                <strong>Optical Status:</strong> <span style={{ color: '#16a34a', fontWeight: 700 }}>{activeCam.status}</span>
+                <strong style={{ color: '#EAF2FF' }}>Optical Status:</strong> <span style={{ color: '#4ade80', fontWeight: 700 }}>{activeCam.status}</span>
               </div>
             </div>
           </div>
@@ -274,22 +275,22 @@ export default function CamerasPage() {
           {/* Right 4 Cols: Real Backend Camera Matrix List */}
           <div style={{
             gridColumn: 'span 4',
-            backgroundColor: '#ffffff',
-            borderRadius: '8px',
-            border: '1px solid #d0dbe7',
+            backgroundColor: '#0D1B2D',
+            borderRadius: '12px',
+            border: '1px solid rgba(0, 200, 255, 0.2)',
             padding: '1rem',
-            boxShadow: '0 2px 6px rgba(0, 30, 60, 0.04)'
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <div style={{ fontSize: '13px', fontWeight: 700, color: '#001e40' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#EAF2FF' }}>
                 Select Active Camera Node
               </div>
-              <span style={{ fontSize: '11px', color: '#64748b' }}>
+              <span style={{ fontSize: '11px', color: '#9DB0C9' }}>
                 {filteredCameras.length} Nodes
               </span>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '460px', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '460px', overflowY: 'auto' }}>
               {filteredCameras.map((node) => {
                 const isSelected = activeCam && activeCam.id === node.id;
                 return (
@@ -297,33 +298,35 @@ export default function CamerasPage() {
                     key={node.id}
                     onClick={() => setActiveCam(node)}
                     style={{
-                      padding: '8px 10px',
-                      borderRadius: '6px',
-                      border: `1px solid ${isSelected ? '#003366' : '#e2e8f0'}`,
-                      backgroundColor: isSelected ? '#f0f4f9' : '#ffffff',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      border: isSelected ? '1px solid #00C8FF' : '1px solid rgba(0, 200, 255, 0.15)',
+                      backgroundColor: isSelected ? 'rgba(22, 139, 255, 0.18)' : '#071426',
+                      boxShadow: isSelected ? '0 0 14px rgba(0, 200, 255, 0.2)' : 'none',
                       cursor: 'pointer',
-                      transition: 'all 0.15s'
+                      transition: 'all 0.15s ease'
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '11.5px', color: '#003366' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '12px', color: isSelected ? '#00C8FF' : '#EAF2FF' }}>
                         {node.id}
                       </span>
                       <span style={{
                         fontSize: '10px',
                         fontWeight: 700,
-                        color: node.status === 'Active' ? '#166534' : '#92400e',
-                        backgroundColor: node.status === 'Active' ? '#dcfce7' : '#fef3c7',
-                        padding: '1px 5px',
-                        borderRadius: '3px'
+                        color: node.status === 'Active' ? '#4ade80' : '#facc15',
+                        backgroundColor: node.status === 'Active' ? 'rgba(74, 222, 128, 0.15)' : 'rgba(250, 204, 21, 0.15)',
+                        border: `1px solid ${node.status === 'Active' ? 'rgba(74, 222, 128, 0.3)' : 'rgba(250, 204, 21, 0.3)'}`,
+                        padding: '1px 6px',
+                        borderRadius: '4px'
                       }}>
                         {node.status}
                       </span>
                     </div>
-                    <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px' }}>
+                    <div style={{ fontSize: '11px', color: '#EAF2FF', marginTop: '3px' }}>
                       {node.location}
                     </div>
-                    <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '1px' }}>
+                    <div style={{ fontSize: '10.5px', color: '#9DB0C9', marginTop: '2px' }}>
                       Corridor: {node.roadName}
                     </div>
                   </div>
@@ -334,12 +337,12 @@ export default function CamerasPage() {
         </div>
       ) : (
         <div style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '8px',
-          border: '1px solid #d0dbe7',
+          backgroundColor: '#0D1B2D',
+          borderRadius: '12px',
+          border: '1px solid rgba(0, 200, 255, 0.15)',
           padding: '3rem',
           textAlign: 'center',
-          color: '#64748b'
+          color: '#9DB0C9'
         }}>
           No active camera nodes found in grid database.
         </div>

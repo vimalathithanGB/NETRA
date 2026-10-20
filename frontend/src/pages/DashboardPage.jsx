@@ -96,13 +96,6 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
 
     getGlobalVehicles(50).then((vList) => {
       setGlobalVehicles(vList || []);
-      // Auto-select first vehicle if none selected
-      if (vList && vList.length > 0) {
-        const first = vList[0];
-        setSelectedVehicle(first);
-        const queryTerm = first.plate_text || first.global_vehicle_id;
-        getVehicleTrajectory(queryTerm).then(setSelectedVehicleTrajectory);
-      }
     });
 
     getAlerts().then((alertItems) => {
@@ -390,11 +383,11 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
         <div className="dashboard-kpi-grid">
           {/* Card 1: Configured Cameras */}
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: '#0D1B2D',
             padding: '1.25rem',
             borderRadius: '12px',
-            boxShadow: '0 2px 8px rgba(0, 35, 80, 0.04)',
-            border: '1px solid #e2e8f0',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35), 0 0 15px rgba(22, 139, 255, 0.05)',
+            border: '1px solid rgba(0, 200, 255, 0.15)',
             position: 'relative',
             overflow: 'hidden',
             display: 'flex',
@@ -409,18 +402,18 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
               left: 0,
               right: 0,
               height: '3px',
-              background: 'linear-gradient(90deg, #38bdf8 0%, #003366 100%)'
+              background: 'linear-gradient(90deg, #168BFF 0%, #00C8FF 100%)'
             }} />
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#9DB0C9' }}>
                   Configured Cameras
                 </span>
                 <span style={{
                   padding: '2px 8px',
-                  backgroundColor: '#ecfdf5',
-                  color: '#065f46',
-                  border: '1px solid #a7f3d0',
+                  backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                  color: '#4ade80',
+                  border: '1px solid rgba(16, 185, 129, 0.3)',
                   borderRadius: '9999px',
                   fontSize: '11px',
                   fontWeight: 700,
@@ -428,27 +421,27 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                   alignItems: 'center',
                   gap: '5px'
                 }}>
-                  <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#059669' }} className="animate-pulse-subtle" />
+                  <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#22c55e' }} className="animate-pulse-subtle" />
                   <span>PostgreSQL Active</span>
                 </span>
               </div>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: 'var(--primary-container, #003366)', letterSpacing: '-0.03em', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
+              <div style={{ fontSize: '32px', fontWeight: 800, color: '#EAF2FF', letterSpacing: '-0.03em', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                 {cameras.length}
-                <span style={{ fontSize: '13px', fontWeight: 500, color: '#64748b' }}>sensor nodes</span>
+                <span style={{ fontSize: '13px', fontWeight: 500, color: '#9DB0C9' }}>sensor nodes</span>
               </div>
             </div>
             <div style={{
               marginTop: '1rem',
               paddingTop: '0.75rem',
-              borderTop: '1px solid #f1f5f9',
+              borderTop: '1px solid rgba(255, 255, 255, 0.08)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '12px',
-              color: '#64748b'
+              color: '#9DB0C9'
             }}>
               <span>City: {selectedCity}</span>
-              <span style={{ color: '#003366', fontWeight: 700 }}>
+              <span style={{ color: '#00C8FF', fontWeight: 700 }}>
                 {filteredCameras.length} active in view
               </span>
             </div>
@@ -456,11 +449,11 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
 
           {/* Card 2: Vehicles Detected */}
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: '#0D1B2D',
             padding: '1.25rem',
             borderRadius: '12px',
-            boxShadow: '0 2px 8px rgba(0, 35, 80, 0.04)',
-            border: '1px solid #e2e8f0',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35), 0 0 15px rgba(22, 139, 255, 0.05)',
+            border: '1px solid rgba(0, 200, 255, 0.15)',
             position: 'relative',
             overflow: 'hidden',
             display: 'flex',
@@ -475,18 +468,18 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
               left: 0,
               right: 0,
               height: '3px',
-              background: 'linear-gradient(90deg, #10b981 0%, #047857 100%)'
+              background: 'linear-gradient(90deg, #10b981 0%, #00C8FF 100%)'
             }} />
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#9DB0C9' }}>
                   Vehicles Detected
                 </span>
                 <span style={{
                   padding: '2px 8px',
-                  backgroundColor: '#f0fdf4',
-                  color: '#15803d',
-                  border: '1px solid #bbf7d0',
+                  backgroundColor: 'rgba(0, 200, 255, 0.12)',
+                  color: '#00C8FF',
+                  border: '1px solid rgba(0, 200, 255, 0.3)',
                   borderRadius: '9999px',
                   fontSize: '11px',
                   fontWeight: 700
@@ -494,33 +487,33 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                   Canonical Entities
                 </span>
               </div>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.03em', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
+              <div style={{ fontSize: '32px', fontWeight: 800, color: '#EAF2FF', letterSpacing: '-0.03em', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                 {globalVehicles.length}
-                <span style={{ fontSize: '13px', fontWeight: 500, color: '#64748b' }}>global IDs</span>
+                <span style={{ fontSize: '13px', fontWeight: 500, color: '#9DB0C9' }}>global IDs</span>
               </div>
             </div>
             <div style={{
               marginTop: '1rem',
               paddingTop: '0.75rem',
-              borderTop: '1px solid #f1f5f9',
+              borderTop: '1px solid rgba(255, 255, 255, 0.08)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '12px',
-              color: '#64748b'
+              color: '#9DB0C9'
             }}>
               <span>Multi-Camera Grid</span>
-              <span style={{ color: '#047857', fontWeight: 700 }}>AI Re-ID Indexed</span>
+              <span style={{ color: '#4ade80', fontWeight: 700 }}>AI Re-ID Indexed</span>
             </div>
           </div>
 
           {/* Card 3: Live ANPR Captures */}
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: '#0D1B2D',
             padding: '1.25rem',
             borderRadius: '12px',
-            boxShadow: '0 2px 8px rgba(0, 35, 80, 0.04)',
-            border: '1px solid #e2e8f0',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35), 0 0 15px rgba(22, 139, 255, 0.05)',
+            border: '1px solid rgba(0, 200, 255, 0.15)',
             position: 'relative',
             overflow: 'hidden',
             display: 'flex',
@@ -535,18 +528,18 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
               left: 0,
               right: 0,
               height: '3px',
-              background: 'linear-gradient(90deg, #6366f1 0%, #4338ca 100%)'
+              background: 'linear-gradient(90deg, #168BFF 0%, #00C8FF 100%)'
             }} />
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#9DB0C9' }}>
                   ANPR Captures
                 </span>
                 <span style={{
                   padding: '2px 8px',
-                  backgroundColor: '#e0e7ff',
-                  color: '#4338ca',
-                  border: '1px solid #c7d2fe',
+                  backgroundColor: 'rgba(22, 139, 255, 0.15)',
+                  color: '#38bdf8',
+                  border: '1px solid rgba(22, 139, 255, 0.3)',
                   borderRadius: '9999px',
                   fontSize: '11px',
                   fontWeight: 700
@@ -554,33 +547,33 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                   PaddleOCR Real-time
                 </span>
               </div>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.03em', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
+              <div style={{ fontSize: '32px', fontWeight: 800, color: '#EAF2FF', letterSpacing: '-0.03em', display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                 {anprList.length}
-                <span style={{ fontSize: '13px', fontWeight: 500, color: '#64748b' }}>verified</span>
+                <span style={{ fontSize: '13px', fontWeight: 500, color: '#9DB0C9' }}>verified</span>
               </div>
             </div>
             <div style={{
               marginTop: '1rem',
               paddingTop: '0.75rem',
-              borderTop: '1px solid #f1f5f9',
+              borderTop: '1px solid rgba(255, 255, 255, 0.08)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '12px',
-              color: '#64748b'
+              color: '#9DB0C9'
             }}>
               <span>Status: Operational</span>
-              <span style={{ color: '#4338ca', fontWeight: 700 }}>Database Sighted</span>
+              <span style={{ color: '#00C8FF', fontWeight: 700 }}>Database Sighted</span>
             </div>
           </div>
 
           {/* Card 4: Active Enforcement Alerts */}
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: '#0D1B2D',
             padding: '1.25rem',
             borderRadius: '12px',
-            boxShadow: '0 2px 8px rgba(0, 35, 80, 0.04)',
-            border: '1px solid #e2e8f0',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35), 0 0 15px rgba(22, 139, 255, 0.05)',
+            border: '1px solid rgba(0, 200, 255, 0.15)',
             position: 'relative',
             overflow: 'hidden',
             display: 'flex',
@@ -599,14 +592,14 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
             }} />
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#9DB0C9' }}>
                   Active Alerts
                 </span>
                 <span style={{
                   padding: '2px 8px',
-                  backgroundColor: '#fef2f2',
-                  color: '#991b1b',
-                  border: '1px solid #fecaca',
+                  backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                  color: '#fca5a5',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
                   borderRadius: '9999px',
                   fontSize: '11px',
                   fontWeight: 700,
@@ -614,23 +607,23 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                   alignItems: 'center',
                   gap: '5px'
                 }}>
-                  <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#dc2626' }} className="animate-pulse-subtle" />
+                  <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#ef4444' }} className="animate-pulse-subtle" />
                   <span>Enforcement</span>
                 </span>
               </div>
-              <div style={{ fontSize: '32px', fontWeight: 800, color: '#dc2626', letterSpacing: '-0.03em' }}>
+              <div style={{ fontSize: '32px', fontWeight: 800, color: '#f87171', letterSpacing: '-0.03em' }}>
                 {alerts.length}
               </div>
             </div>
             <div style={{
               marginTop: '1rem',
               paddingTop: '0.75rem',
-              borderTop: '1px solid #f1f5f9',
+              borderTop: '1px solid rgba(255, 255, 255, 0.08)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '12px',
-              color: '#64748b'
+              color: '#9DB0C9'
             }}>
               <span>Pending Review</span>
               <button
@@ -639,12 +632,15 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: 'var(--primary-container, #003366)',
+                  color: '#00C8FF',
                   fontWeight: 700,
                   cursor: 'pointer',
                   fontSize: '12px',
-                  padding: 0
+                  padding: 0,
+                  transition: 'color 0.15s ease'
                 }}
+                onMouseOver={(e) => { e.currentTarget.style.color = '#38bdf8'; }}
+                onMouseOut={(e) => { e.currentTarget.style.color = '#00C8FF'; }}
               >
                 View Incident Tracking →
               </button>
@@ -657,9 +653,9 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
       <section className="container-7xl" style={{ paddingBottom: '1.75rem' }}>
         {/* GIS LOCATION SELECTION & ACTION BAR */}
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: '#0D1B2D',
           borderRadius: '12px',
-          border: '1px solid #e2e8f0',
+          border: '1px solid rgba(0, 200, 255, 0.18)',
           padding: '1rem 1.25rem',
           marginBottom: '1rem',
           display: 'flex',
@@ -667,20 +663,20 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: '1rem',
-          boxShadow: '0 2px 6px rgba(0, 35, 80, 0.03)'
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)'
         }}>
           {/* State and City Controls */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span className="material-symbols-outlined" style={{ fontSize: '20px', color: '#003366' }}>location_on</span>
-              <span style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#003366' }}>
+              <span className="material-symbols-outlined" style={{ fontSize: '20px', color: '#00C8FF' }}>location_on</span>
+              <span style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#EAF2FF' }}>
                 Traffic Monitoring Location:
               </span>
             </div>
 
             {/* State Selector */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <label htmlFor="state-select" style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>State:</label>
+              <label htmlFor="state-select" style={{ fontSize: '12px', fontWeight: 600, color: '#9DB0C9' }}>State:</label>
               <select
                 id="state-select"
                 value={selectedState}
@@ -688,12 +684,13 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                 style={{
                   padding: '6px 12px',
                   borderRadius: '6px',
-                  border: '1px solid #cbd5e1',
-                  backgroundColor: '#f8fafc',
+                  border: '1px solid rgba(0, 200, 255, 0.25)',
+                  backgroundColor: '#071426',
                   fontSize: '12.5px',
                   fontWeight: 700,
-                  color: '#003366',
-                  cursor: 'pointer'
+                  color: '#EAF2FF',
+                  cursor: 'pointer',
+                  outline: 'none'
                 }}
               >
                 {MONITORING_REGIONS.map((r) => (
@@ -704,7 +701,7 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
 
             {/* City Selector */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <label htmlFor="city-select" style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>City:</label>
+              <label htmlFor="city-select" style={{ fontSize: '12px', fontWeight: 600, color: '#9DB0C9' }}>City:</label>
               <select
                 id="city-select"
                 value={selectedCity}
@@ -712,12 +709,13 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                 style={{
                   padding: '6px 12px',
                   borderRadius: '6px',
-                  border: '1px solid #cbd5e1',
-                  backgroundColor: '#f8fafc',
+                  border: '1px solid rgba(0, 200, 255, 0.25)',
+                  backgroundColor: '#071426',
                   fontSize: '12.5px',
                   fontWeight: 700,
-                  color: '#003366',
-                  cursor: 'pointer'
+                  color: '#EAF2FF',
+                  cursor: 'pointer',
+                  outline: 'none'
                 }}
               >
                 {MONITORING_REGIONS.find((r) => r.state === selectedState)?.cities.map((c) => (
@@ -734,14 +732,14 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
               alignItems: 'center',
               gap: '6px',
               padding: '4px 10px',
-              backgroundColor: currentCityConfig?.configured ? '#eff6ff' : '#fef2f2',
-              color: currentCityConfig?.configured ? '#003366' : '#991b1b',
-              border: `1px solid ${currentCityConfig?.configured ? '#bfdbfe' : '#fecaca'}`,
+              backgroundColor: currentCityConfig?.configured ? 'rgba(22, 139, 255, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+              color: currentCityConfig?.configured ? '#00C8FF' : '#fca5a5',
+              border: `1px solid ${currentCityConfig?.configured ? 'rgba(0, 200, 255, 0.35)' : 'rgba(239, 68, 68, 0.3)'}`,
               borderRadius: '9999px',
               fontSize: '11.5px',
               fontWeight: 700
             }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: currentCityConfig?.configured ? '#0284c7' : '#dc2626' }} />
+              <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: currentCityConfig?.configured ? '#00C8FF' : '#ef4444' }} />
               <span>{selectedCity}, {selectedState} • {filteredCameras.length} Cameras</span>
             </span>
           </div>
@@ -761,12 +759,13 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                 gap: '6px',
                 padding: '6px 14px',
                 borderRadius: '6px',
-                border: isAddCameraMode ? '2px solid #0284c7' : '1px solid #003366',
-                backgroundColor: isAddCameraMode ? '#e0f2fe' : '#003366',
-                color: isAddCameraMode ? '#003366' : '#ffffff',
+                border: isAddCameraMode ? '2px solid #00C8FF' : '1px solid rgba(0, 200, 255, 0.4)',
+                backgroundColor: isAddCameraMode ? 'rgba(0, 200, 255, 0.2)' : '#168BFF',
+                color: isAddCameraMode ? '#00C8FF' : '#ffffff',
                 fontSize: '12.5px',
                 fontWeight: 700,
                 cursor: 'pointer',
+                boxShadow: isAddCameraMode ? '0 0 12px rgba(0, 200, 255, 0.3)' : '0 2px 8px rgba(22, 139, 255, 0.3)',
                 transition: 'all 0.15s ease'
               }}
             >
@@ -785,15 +784,18 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                 gap: '6px',
                 padding: '6px 12px',
                 borderRadius: '6px',
-                border: '1px solid #cbd5e1',
-                backgroundColor: '#ffffff',
-                color: '#334155',
+                border: '1px solid rgba(0, 200, 255, 0.25)',
+                backgroundColor: '#071426',
+                color: '#EAF2FF',
                 fontSize: '12.5px',
                 fontWeight: 600,
-                cursor: 'pointer'
+                cursor: 'pointer',
+                transition: 'all 0.15s ease'
               }}
+              onMouseOver={(e) => { e.currentTarget.style.borderColor = '#00C8FF'; }}
+              onMouseOut={(e) => { e.currentTarget.style.borderColor = 'rgba(0, 200, 255, 0.25)'; }}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>my_location</span>
+              <span className="material-symbols-outlined" style={{ fontSize: '16px', color: '#00C8FF' }}>my_location</span>
               <span>Reset Map</span>
             </button>
           </div>
@@ -802,123 +804,123 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
         {/* CAMERA PLACEMENT BANNER / INTERACTIVE FORM OVERLAY */}
         {isAddCameraMode && (
           <div style={{
-            backgroundColor: '#f0f9ff',
-            border: '2px solid #0284c7',
+            backgroundColor: '#0D1B2D',
+            border: '2px solid #00C8FF',
             borderRadius: '12px',
             padding: '1.25rem',
             marginBottom: '1rem',
-            boxShadow: '0 4px 14px rgba(2, 132, 199, 0.15)'
+            boxShadow: '0 8px 30px rgba(0, 200, 255, 0.2)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="material-symbols-outlined" style={{ fontSize: '22px', color: '#0284c7' }}>pin_drop</span>
-                <h3 style={{ fontSize: '14px', fontWeight: 800, color: '#003366', margin: 0 }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '22px', color: '#00C8FF' }}>pin_drop</span>
+                <h3 style={{ fontSize: '14px', fontWeight: 800, color: '#EAF2FF', margin: 0 }}>
                   Camera Placement Mode Active
                 </h3>
-                <span style={{ fontSize: '12px', color: '#475569' }}>
+                <span style={{ fontSize: '12px', color: '#9DB0C9' }}>
                   (Click any point on the Leaflet map below to set GPS coordinates, or type them manually)
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddCameraMode(false)}
-                style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', fontSize: '18px', fontWeight: 800 }}
+                style={{ background: 'none', border: 'none', color: '#9DB0C9', cursor: 'pointer', fontSize: '18px', fontWeight: 800 }}
               >
                 ✕
               </button>
             </div>
 
             {cameraFormError && (
-              <div style={{ backgroundColor: '#fee2e2', border: '1px solid #fecaca', color: '#991b1b', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', marginBottom: '0.75rem', fontWeight: 600 }}>
+              <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.4)', color: '#fca5a5', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', marginBottom: '0.75rem', fontWeight: 600 }}>
                 ⚠️ {cameraFormError}
               </div>
             )}
             {cameraFormSuccess && (
-              <div style={{ backgroundColor: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', marginBottom: '0.75rem', fontWeight: 700 }}>
+              <div style={{ backgroundColor: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#4ade80', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', marginBottom: '0.75rem', fontWeight: 700 }}>
                 ✓ {cameraFormSuccess}
               </div>
             )}
 
             <form onSubmit={handleSaveCamera} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px', alignItems: 'end' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#475569', marginBottom: '3px' }}>Camera ID *</label>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#9DB0C9', marginBottom: '3px' }}>Camera ID *</label>
                 <input
                   type="text"
                   placeholder="e.g. CAM_05"
                   value={newCameraForm.id}
                   onChange={(e) => setNewCameraForm({ ...newCameraForm, id: e.target.value })}
-                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(0, 200, 255, 0.25)', backgroundColor: '#071426', color: '#EAF2FF', fontSize: '12px', boxSizing: 'border-box' }}
                   required
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#475569', marginBottom: '3px' }}>Camera Name *</label>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#9DB0C9', marginBottom: '3px' }}>Camera Name *</label>
                 <input
                   type="text"
                   placeholder="e.g. Avinashi Road Cam"
                   value={newCameraForm.name}
                   onChange={(e) => setNewCameraForm({ ...newCameraForm, name: e.target.value })}
-                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(0, 200, 255, 0.25)', backgroundColor: '#071426', color: '#EAF2FF', fontSize: '12px', boxSizing: 'border-box' }}
                   required
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#475569', marginBottom: '3px' }}>Road Name *</label>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#9DB0C9', marginBottom: '3px' }}>Road Name *</label>
                 <input
                   type="text"
                   placeholder="e.g. Avinashi Road"
                   value={newCameraForm.road_name}
                   onChange={(e) => setNewCameraForm({ ...newCameraForm, road_name: e.target.value })}
-                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(0, 200, 255, 0.25)', backgroundColor: '#071426', color: '#EAF2FF', fontSize: '12px', boxSizing: 'border-box' }}
                   required
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#475569', marginBottom: '3px' }}>Latitude *</label>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#9DB0C9', marginBottom: '3px' }}>Latitude *</label>
                 <input
                   type="number"
                   step="any"
                   placeholder="e.g. 11.0250"
                   value={newCameraForm.latitude}
                   onChange={(e) => setNewCameraForm({ ...newCameraForm, latitude: e.target.value })}
-                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(0, 200, 255, 0.25)', backgroundColor: '#071426', color: '#EAF2FF', fontSize: '12px', boxSizing: 'border-box' }}
                   required
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#475569', marginBottom: '3px' }}>Longitude *</label>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#9DB0C9', marginBottom: '3px' }}>Longitude *</label>
                 <input
                   type="number"
                   step="any"
                   placeholder="e.g. 76.9630"
                   value={newCameraForm.longitude}
                   onChange={(e) => setNewCameraForm({ ...newCameraForm, longitude: e.target.value })}
-                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(0, 200, 255, 0.25)', backgroundColor: '#071426', color: '#EAF2FF', fontSize: '12px', boxSizing: 'border-box' }}
                   required
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#475569', marginBottom: '3px' }}>Speed Limit (km/h)</label>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#9DB0C9', marginBottom: '3px' }}>Speed Limit (km/h)</label>
                 <input
                   type="number"
                   placeholder="40"
                   value={newCameraForm.speed_limit_kmh}
                   onChange={(e) => setNewCameraForm({ ...newCameraForm, speed_limit_kmh: e.target.value })}
-                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(0, 200, 255, 0.25)', backgroundColor: '#071426', color: '#EAF2FF', fontSize: '12px', boxSizing: 'border-box' }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#475569', marginBottom: '3px' }}>Status</label>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#9DB0C9', marginBottom: '3px' }}>Status</label>
                 <select
                   value={newCameraForm.status}
                   onChange={(e) => setNewCameraForm({ ...newCameraForm, status: e.target.value })}
-                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(0, 200, 255, 0.25)', backgroundColor: '#071426', color: '#EAF2FF', fontSize: '12px', boxSizing: 'border-box' }}
                 >
                   <option value="online">Online</option>
                   <option value="warning">Degraded</option>
@@ -934,12 +936,13 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                     width: '100%',
                     padding: '7px 14px',
                     borderRadius: '6px',
-                    backgroundColor: '#0284c7',
+                    backgroundColor: '#168BFF',
                     color: '#ffffff',
                     border: 'none',
                     fontWeight: 700,
                     fontSize: '12px',
-                    cursor: isSubmittingCamera ? 'wait' : 'pointer'
+                    cursor: isSubmittingCamera ? 'wait' : 'pointer',
+                    boxShadow: '0 0 10px rgba(22, 139, 255, 0.4)'
                   }}
                 >
                   {isSubmittingCamera ? 'Persisting...' : 'Save Camera'}
@@ -953,10 +956,10 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
         <div className="dashboard-main-grid">
           {/* Left: Interactive Map */}
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: '#0D1B2D',
             borderRadius: '16px',
-            border: '1px solid #e2e8f0',
-            boxShadow: '0 2px 8px rgba(0, 35, 80, 0.04)',
+            border: '1px solid rgba(0, 200, 255, 0.15)',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
             padding: '1.5rem',
             display: 'flex',
             flexDirection: 'column',
@@ -966,12 +969,12 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <h2 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--primary-container, #003366)' }}>
+                    <h2 style={{ fontSize: '17px', fontWeight: 800, color: '#EAF2FF', margin: 0 }}>
                       Regional Traffic Density &amp; Surveillance
                     </h2>
-                    <span style={{ width: '8px', height: '8px', borderRadius: '9999px', backgroundColor: '#0284c7' }} className="animate-pulse-subtle" />
+                    <span style={{ width: '8px', height: '8px', borderRadius: '9999px', backgroundColor: '#00C8FF' }} className="animate-pulse-subtle" />
                   </div>
-                  <p style={{ fontSize: '12px', color: '#64748b' }}>
+                  <p style={{ fontSize: '12px', color: '#9DB0C9', margin: '4px 0 0 0' }}>
                     {selectedCity} Traffic Intelligence Network — {selectedState}
                   </p>
                 </div>
@@ -980,10 +983,10 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                 <div style={{
                   display: 'flex',
                   gap: '4px',
-                  backgroundColor: '#f1f5f9',
+                  backgroundColor: '#071426',
                   padding: '4px',
                   borderRadius: '8px',
-                  border: '1px solid #e2e8f0'
+                  border: '1px solid rgba(0, 200, 255, 0.2)'
                 }}>
                   <button
                     type="button"
@@ -995,9 +998,9 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                       fontSize: '12px',
                       fontWeight: 600,
                       cursor: 'pointer',
-                      backgroundColor: mapMode === 'radar' ? '#ffffff' : 'transparent',
-                      color: mapMode === 'radar' ? '#003366' : '#64748b',
-                      boxShadow: mapMode === 'radar' ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none'
+                      backgroundColor: mapMode === 'radar' ? '#168BFF' : 'transparent',
+                      color: mapMode === 'radar' ? '#ffffff' : '#9DB0C9',
+                      boxShadow: mapMode === 'radar' ? '0 1px 6px rgba(22, 139, 255, 0.4)' : 'none'
                     }}
                   >
                     Live Radar
@@ -1012,9 +1015,9 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                       fontSize: '12px',
                       fontWeight: 600,
                       cursor: 'pointer',
-                      backgroundColor: mapMode === 'heatmap' ? '#003366' : 'transparent',
-                      color: mapMode === 'heatmap' ? '#ffffff' : '#64748b',
-                      boxShadow: mapMode === 'heatmap' ? '0 1px 3px rgba(0, 0, 0, 0.1)' : 'none'
+                      backgroundColor: mapMode === 'heatmap' ? '#168BFF' : 'transparent',
+                      color: mapMode === 'heatmap' ? '#ffffff' : '#9DB0C9',
+                      boxShadow: mapMode === 'heatmap' ? '0 1px 6px rgba(22, 139, 255, 0.4)' : 'none'
                     }}
                   >
                     Heatmap
@@ -1029,8 +1032,8 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                 height: '420px',
                 borderRadius: '10px',
                 overflow: 'hidden',
-                backgroundColor: '#0f172a',
-                border: '1px solid #cbd5e1',
+                backgroundColor: '#050D1B',
+                border: '1px solid rgba(0, 200, 255, 0.2)',
                 marginBottom: '1rem'
               }}>
                 <div className="tricorn-ribbon" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', zIndex: 1001, pointerEvents: 'none' }} />
@@ -1040,106 +1043,15 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                   center={mapCenter}
                   zoom={mapZoom}
                   height="100%"
-                  showResetButton={false}
-                  tileLayerType={mapMode === 'heatmap' ? 'dark' : 'standard'}
                   onMapClick={handleMapClick}
-                  autoFitCoords={filteredCameras.length > 0 ? filteredCameras.map((c) => [c.latitude, c.longitude]) : undefined}
-                >
-                  {/* Traffic Zones */}
-                  {trafficEvents.zones.map((zone) => (
-                    <Circle
-                      key={zone.id}
-                      center={zone.center}
-                      radius={zone.radiusMeters}
-                      pathOptions={{
-                        color: zone.color,
-                        fillColor: zone.color,
-                        fillOpacity: mapMode === 'heatmap' ? 0.35 : 0.15,
-                        weight: 2
-                      }}
-                    >
-                      <Popup>
-                        <div style={{ padding: '6px 8px', fontSize: '11.5px', fontFamily: 'var(--font-heading, sans-serif)' }}>
-                          <strong style={{ color: '#003366', display: 'block', fontSize: '12px' }}>{zone.name}</strong>
-                          <span style={{ color: zone.color, fontWeight: 700 }}>{zone.statusText}</span>
-                          <div style={{ marginTop: '4px', color: '#64748b', fontSize: '10.5px' }}>
-                            Density: <strong>{zone.density}</strong> • Speed: <strong>{zone.avgSpeed}</strong>
-                          </div>
-                        </div>
-                      </Popup>
-                    </Circle>
-                  ))}
-
-                  {/* Incidents */}
-                  {trafficEvents.incidents.map((inc) => (
-                    <Marker
-                      key={inc.id}
-                      position={[inc.latitude, inc.longitude]}
-                      icon={incidentIcon}
-                    >
-                      <Popup>
-                        <div style={{ padding: '8px 10px', fontSize: '11.5px', fontFamily: 'var(--font-heading, sans-serif)' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '4px' }}>
-                            <strong style={{ color: '#dc2626' }}>{inc.id}</strong>
-                            <span style={{ backgroundColor: '#fee2e2', color: '#991b1b', fontSize: '10px', padding: '1px 6px', borderRadius: '4px', fontWeight: 700, textTransform: 'uppercase' }}>{inc.severity}</span>
-                          </div>
-                          <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '2px' }}>{inc.title}</div>
-                          <div style={{ color: '#64748b', fontSize: '11px', marginBottom: '4px' }}>{inc.corridor} • {inc.timestamp}</div>
-                          <p style={{ color: '#334155', fontSize: '10.5px', margin: 0 }}>{inc.description}</p>
-                        </div>
-                      </Popup>
-                    </Marker>
-                  ))}
-
-                  {/* Camera Markers with Highlight support */}
-                  {filteredCameras.map((cam) => {
-                    const isObserved = observedCameraIdSet.has(cam.id);
-                    const seqIdx = isObserved ? observedCameraSequence.indexOf(cam.id) : undefined;
-                    return (
-                      <CameraMarker
-                        key={cam.id}
-                        camera={cam}
-                        isHighlighted={isObserved}
-                        sequenceIndex={seqIdx}
-                      />
-                    );
-                  })}
-
-                  {/* Temporary Placement Marker */}
-                  {temporaryPin && (
-                    <Marker position={temporaryPin} icon={tempPlacementIcon}>
-                      <Popup>
-                        <div style={{ padding: '6px 8px', fontSize: '11px' }}>
-                          <strong>Target Placement</strong><br />
-                          GPS: {temporaryPin[0].toFixed(5)}°N, {temporaryPin[1].toFixed(5)}°E
-                        </div>
-                      </Popup>
-                    </Marker>
-                  )}
-
-                  {/* Selected Vehicle Trajectory Polyline */}
-                  {trajectoryPolyline.length > 1 && (
-                    <Polyline
-                      positions={trajectoryPolyline}
-                      pathOptions={{
-                        color: '#0284c7',
-                        weight: 4,
-                        opacity: 0.85,
-                        dashArray: '6, 8',
-                        lineJoin: 'round'
-                      }}
-                    />
-                  )}
-
-                  <MapLegend position="bottomleft" />
-                </TrafficMap>
+                />
 
                 {/* Empty State Overlay for Unconfigured Locations */}
-                {filteredCameras.length === 0 && (
+                {selectedCity !== 'Coimbatore' && filteredCameras.length === 0 && (
                   <div style={{
                     position: 'absolute',
                     inset: 0,
-                    backgroundColor: 'rgba(15, 23, 42, 0.82)',
+                    backgroundColor: 'rgba(5, 13, 27, 0.88)',
                     backdropFilter: 'blur(4px)',
                     zIndex: 1000,
                     display: 'flex',
@@ -1156,7 +1068,7 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                     <h3 style={{ fontSize: '16px', fontWeight: 800, margin: '0 0 6px 0', color: '#ffffff' }}>
                       No NETRA camera network is currently configured for this location.
                     </h3>
-                    <p style={{ fontSize: '12.5px', color: '#94a3b8', maxWidth: '420px', margin: 0 }}>
+                    <p style={{ fontSize: '12.5px', color: '#9DB0C9', maxWidth: '420px', margin: 0 }}>
                       The active sensor network for the current deployment is established in <strong>Coimbatore, Tamil Nadu</strong>.
                     </p>
                     <button
@@ -1166,7 +1078,7 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                         marginTop: '12px',
                         padding: '6px 14px',
                         borderRadius: '6px',
-                        backgroundColor: '#0284c7',
+                        backgroundColor: '#168BFF',
                         color: '#ffffff',
                         border: 'none',
                         fontSize: '12px',
@@ -1187,23 +1099,23 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '12px',
-              color: '#64748b',
+              color: '#9DB0C9',
               paddingTop: '0.75rem',
-              borderTop: '1px solid #f1f5f9'
+              borderTop: '1px solid rgba(255, 255, 255, 0.08)'
             }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span className="material-symbols-outlined" style={{ fontSize: '16px', color: '#0284c7' }}>map</span>
+                <span className="material-symbols-outlined" style={{ fontSize: '16px', color: '#00C8FF' }}>map</span>
                 <span>Active City Bounds: {selectedCity} ({filteredCameras.length} nodes)</span>
               </span>
               <span style={{
                 fontFamily: 'var(--font-mono)',
                 fontSize: '11px',
                 fontWeight: 600,
-                color: 'var(--primary-container, #003366)',
-                backgroundColor: '#f0f9ff',
+                color: '#00C8FF',
+                backgroundColor: '#071426',
                 padding: '2px 8px',
                 borderRadius: '4px',
-                border: '1px solid rgba(186, 230, 253, 0.7)'
+                border: '1px solid rgba(0, 200, 255, 0.25)'
               }}>
                 PostGIS SRID 4326
               </span>
@@ -1212,10 +1124,10 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
 
           {/* Right: Live ANPR Feed (Real Backend Sighted Stream) */}
           <div style={{
-            backgroundColor: '#ffffff',
+            backgroundColor: '#0D1B2D',
             borderRadius: '16px',
-            border: '1px solid #e2e8f0',
-            boxShadow: '0 2px 8px rgba(0, 35, 80, 0.04)',
+            border: '1px solid rgba(0, 200, 255, 0.15)',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
             padding: '1.5rem',
             display: 'flex',
             flexDirection: 'column',
@@ -1224,16 +1136,16 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
                 <div>
-                  <h2 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--primary-container, #003366)' }}>
+                  <h2 style={{ fontSize: '17px', fontWeight: 800, color: '#EAF2FF', margin: 0 }}>
                     Live ANPR Feed
                   </h2>
-                  <p style={{ fontSize: '12px', color: '#64748b' }}>Automatic Number Plate Recognition Stream</p>
+                  <p style={{ fontSize: '12px', color: '#9DB0C9', margin: '4px 0 0 0' }}>Automatic Number Plate Recognition Stream</p>
                 </div>
                 <span style={{
                   padding: '2px 8px',
-                  backgroundColor: '#f0fdfa',
-                  color: '#0f766e',
-                  border: '1px solid #99f6e4',
+                  backgroundColor: 'rgba(0, 200, 255, 0.12)',
+                  color: '#00C8FF',
+                  border: '1px solid rgba(0, 200, 255, 0.3)',
                   borderRadius: '9999px',
                   fontSize: '11px',
                   fontWeight: 700,
@@ -1241,7 +1153,7 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                   alignItems: 'center',
                   gap: '5px'
                 }}>
-                  <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#0d9488' }} className="animate-pulse-subtle" />
+                  <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#00C8FF' }} className="animate-pulse-subtle" />
                   <span>Real Telemetry</span>
                 </span>
               </div>
@@ -1250,46 +1162,46 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', fontSize: '12.5px' }}>
                   <thead>
-                    <tr style={{ borderBottom: '1px solid #e2e8f0', backgroundColor: '#f8fafc', color: '#64748b', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    <tr style={{ borderBottom: '1px solid rgba(0, 200, 255, 0.15)', backgroundColor: '#071426', color: '#9DB0C9', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                       <th style={{ padding: '8px 10px', fontWeight: 700 }}>Plate / Type</th>
                       <th style={{ padding: '8px 8px', fontWeight: 700 }}>Cam ID</th>
                       <th style={{ padding: '8px 8px', fontWeight: 700 }}>Timestamp</th>
                       <th style={{ padding: '8px 8px', fontWeight: 700, textAlign: 'right' }}>Conf.</th>
                     </tr>
                   </thead>
-                  <tbody style={{ color: '#0f172a' }}>
+                  <tbody style={{ color: '#EAF2FF' }}>
                     {anprList.length > 0 ? (
                       anprList.slice(0, 7).map((item) => (
                         <tr
                           key={item.id}
-                          style={{ borderBottom: '1px solid #f1f5f9', cursor: 'pointer', transition: 'background-color 0.1s' }}
+                          style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)', cursor: 'pointer', transition: 'background-color 0.1s' }}
                           onClick={() => {
                             setSearchQuery(item.plate);
                             getGlobalVehicles(10, item.plate).then((res) => {
                               if (res && res.length > 0) handleSelectVehicle(res[0]);
                             });
                           }}
-                          onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f0f9ff'; }}
+                          onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'rgba(22, 139, 255, 0.12)'; }}
                           onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                         >
                           <td style={{ padding: '8px 10px' }}>
-                            <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--primary-container, #003366)', fontSize: '13px' }}>
+                            <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#00C8FF', fontSize: '13px' }}>
                               {item.plate}
                             </div>
-                            <div style={{ fontSize: '11px', color: '#64748b' }}>{item.type}</div>
+                            <div style={{ fontSize: '11px', color: '#9DB0C9' }}>{item.type}</div>
                           </td>
-                          <td style={{ padding: '8px 8px', color: '#64748b', fontFamily: 'var(--font-mono)', fontSize: '11.5px' }}>
+                          <td style={{ padding: '8px 8px', color: '#9DB0C9', fontFamily: 'var(--font-mono)', fontSize: '11.5px' }}>
                             {item.camId}
                           </td>
-                          <td style={{ padding: '8px 8px', color: '#64748b', fontSize: '11.5px' }}>
+                          <td style={{ padding: '8px 8px', color: '#9DB0C9', fontSize: '11.5px' }}>
                             {item.timestamp}
                           </td>
                           <td style={{ padding: '8px 8px', textAlign: 'right' }}>
                             <span style={{
                               padding: '2px 6px',
-                              backgroundColor: parseFloat(item.confidence) > 90 ? '#ecfdf5' : '#fef3c7',
-                              color: parseFloat(item.confidence) > 90 ? '#065f46' : '#92400e',
-                              border: `1px solid ${parseFloat(item.confidence) > 90 ? '#a7f3d0' : '#fde68a'}`,
+                              backgroundColor: parseFloat(item.confidence) > 90 ? 'rgba(16, 185, 129, 0.15)' : 'rgba(234, 179, 8, 0.15)',
+                              color: parseFloat(item.confidence) > 90 ? '#4ade80' : '#facc15',
+                              border: `1px solid ${parseFloat(item.confidence) > 90 ? 'rgba(16, 185, 129, 0.3)' : 'rgba(234, 179, 8, 0.3)'}`,
                               borderRadius: '4px',
                               fontSize: '11px',
                               fontWeight: 700
@@ -1301,7 +1213,7 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={4} style={{ padding: '1.5rem', textAlign: 'center', color: '#64748b' }}>
+                        <td colSpan={4} style={{ padding: '1.5rem', textAlign: 'center', color: '#9DB0C9' }}>
                           No recent ANPR captures found in database.
                         </td>
                       </tr>
@@ -1316,9 +1228,9 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '12px',
-              color: '#64748b',
+              color: '#9DB0C9',
               paddingTop: '0.75rem',
-              borderTop: '1px solid #f1f5f9'
+              borderTop: '1px solid rgba(255, 255, 255, 0.08)'
             }}>
               <span>Showing real database sightings</span>
               <button
@@ -1327,15 +1239,18 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: 'var(--primary-container, #003366)',
+                  color: '#00C8FF',
                   fontWeight: 700,
                   cursor: 'pointer',
                   fontSize: '12px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '4px',
-                  padding: 0
+                  padding: 0,
+                  transition: 'color 0.15s ease'
                 }}
+                onMouseOver={(e) => { e.currentTarget.style.color = '#38bdf8'; }}
+                onMouseOut={(e) => { e.currentTarget.style.color = '#00C8FF'; }}
               >
                 <span>Full ANPR Stream</span>
                 <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>arrow_forward</span>
@@ -1348,10 +1263,10 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
       {/* 3. NEW VEHICLE INTELLIGENCE & MULTI-CAMERA TRACKING SECTION (Replaces System Health & Quick Actions) */}
       <section className="container-7xl" style={{ paddingBottom: '2.5rem' }}>
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: '#0D1B2D',
           borderRadius: '16px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 4px 16px rgba(0, 35, 80, 0.06)',
+          border: '1px solid rgba(0, 200, 255, 0.15)',
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
           padding: '1.75rem',
           position: 'relative'
         }}>
@@ -1363,28 +1278,28 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
             marginBottom: '1.25rem',
             flexWrap: 'wrap',
             gap: '1rem',
-            borderBottom: '1px solid #f1f5f9',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
             paddingBottom: '1rem'
           }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="material-symbols-outlined" style={{ fontSize: '24px', color: '#003366' }}>directions_car</span>
-                <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#003366', margin: 0 }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '24px', color: '#00C8FF' }}>directions_car</span>
+                <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#EAF2FF', margin: 0 }}>
                   Vehicle Tracking Intelligence
                 </h2>
                 <span style={{
                   fontSize: '11px',
                   fontWeight: 700,
                   padding: '2px 8px',
-                  backgroundColor: '#eff6ff',
-                  color: '#003366',
+                  backgroundColor: 'rgba(22, 139, 255, 0.15)',
+                  color: '#00C8FF',
                   borderRadius: '9999px',
-                  border: '1px solid #bfdbfe'
+                  border: '1px solid rgba(0, 200, 255, 0.3)'
                 }}>
                   Cross-Camera Re-ID
                 </span>
               </div>
-              <p style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 0 0' }}>
+              <p style={{ fontSize: '12px', color: '#9DB0C9', margin: '4px 0 0 0' }}>
                 Multi-camera spatial correlation, trajectory reconstruction, and detection timeline across sensor corridors.
               </p>
             </div>
@@ -1400,14 +1315,16 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                   style={{
                     padding: '7px 12px 7px 32px',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid rgba(0, 200, 255, 0.25)',
+                    backgroundColor: '#071426',
+                    color: '#EAF2FF',
                     fontSize: '12.5px',
                     width: '320px',
                     fontFamily: 'var(--font-mono, monospace)',
                     outline: 'none'
                   }}
                 />
-                <span className="material-symbols-outlined" style={{ position: 'absolute', left: '8px', top: '7px', fontSize: '18px', color: '#94a3b8' }}>
+                <span className="material-symbols-outlined" style={{ position: 'absolute', left: '8px', top: '7px', fontSize: '18px', color: '#9DB0C9' }}>
                   search
                 </span>
               </div>
@@ -1417,12 +1334,13 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                 style={{
                   padding: '7px 14px',
                   borderRadius: '8px',
-                  backgroundColor: '#003366',
+                  backgroundColor: '#168BFF',
                   color: '#ffffff',
                   border: 'none',
                   fontSize: '12px',
                   fontWeight: 700,
-                  cursor: isSearching ? 'wait' : 'pointer'
+                  cursor: isSearching ? 'wait' : 'pointer',
+                  boxShadow: '0 0 10px rgba(22, 139, 255, 0.4)'
                 }}
               >
                 {isSearching ? 'Searching...' : 'Search'}
@@ -1437,9 +1355,9 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                   style={{
                     padding: '7px 10px',
                     borderRadius: '8px',
-                    backgroundColor: '#f1f5f9',
-                    color: '#64748b',
-                    border: '1px solid #cbd5e1',
+                    backgroundColor: '#071426',
+                    color: '#9DB0C9',
+                    border: '1px solid rgba(0, 200, 255, 0.2)',
                     fontSize: '12px',
                     cursor: 'pointer'
                   }}
@@ -1455,16 +1373,16 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
             {/* LEFT: Quick Vehicle Selection Table */}
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-                <h4 style={{ fontSize: '13px', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.05em', margin: 0 }}>
+                <h4 style={{ fontSize: '13px', fontWeight: 800, color: '#EAF2FF', textTransform: 'uppercase', letterSpacing: '0.05em', margin: 0 }}>
                   Recent Global Vehicles ({globalVehicles.length})
                 </h4>
-                <span style={{ fontSize: '11px', color: '#64748b' }}>Select a row to inspect</span>
+                <span style={{ fontSize: '11px', color: '#9DB0C9' }}>Select a row to inspect</span>
               </div>
 
-              <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px', maxHeight: '420px', overflowY: 'auto' }}>
+              <div style={{ overflowX: 'auto', border: '1px solid rgba(0, 200, 255, 0.15)', borderRadius: '8px', maxHeight: '420px', overflowY: 'auto' }}>
                 <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', fontSize: '12px' }}>
                   <thead>
-                    <tr style={{ backgroundColor: '#f8fafc', color: '#64748b', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', position: 'sticky', top: 0, zIndex: 5, borderBottom: '1px solid #e2e8f0' }}>
+                    <tr style={{ backgroundColor: '#071426', color: '#9DB0C9', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', position: 'sticky', top: 0, zIndex: 5, borderBottom: '1px solid rgba(0, 200, 255, 0.15)' }}>
                       <th style={{ padding: '8px 10px', fontWeight: 700 }}>Global ID</th>
                       <th style={{ padding: '8px 8px', fontWeight: 700 }}>Plate</th>
                       <th style={{ padding: '8px 8px', fontWeight: 700 }}>Class</th>
@@ -1474,7 +1392,7 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                       <th style={{ padding: '8px 8px', fontWeight: 700, textAlign: 'center' }}>Action</th>
                     </tr>
                   </thead>
-                  <tbody style={{ color: '#0f172a' }}>
+                  <tbody style={{ color: '#EAF2FF' }}>
                     {globalVehicles.map((v) => {
                       const isSelected = selectedVehicle?.global_vehicle_id === v.global_vehicle_id;
                       const confPct = v.match_confidence
@@ -1487,39 +1405,40 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                           key={v.global_vehicle_id}
                           onClick={() => handleSelectVehicle(v)}
                           style={{
-                            borderBottom: '1px solid #f1f5f9',
-                            backgroundColor: isSelected ? '#eff6ff' : 'transparent',
+                            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                            backgroundColor: isSelected ? 'rgba(22, 139, 255, 0.2)' : 'transparent',
                             cursor: 'pointer',
                             transition: 'background-color 0.1s'
                           }}
-                          onMouseOver={(e) => { if (!isSelected) e.currentTarget.style.backgroundColor = '#f8fafc'; }}
+                          onMouseOver={(e) => { if (!isSelected) e.currentTarget.style.backgroundColor = 'rgba(22, 139, 255, 0.1)'; }}
                           onMouseOut={(e) => { if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent'; }}
                         >
-                          <td style={{ padding: '8px 10px', fontFamily: 'var(--font-mono, monospace)', fontWeight: 700, color: '#003366' }}>
+                          <td style={{ padding: '8px 10px', fontFamily: 'var(--font-mono, monospace)', fontWeight: 700, color: '#00C8FF' }}>
                             {v.global_vehicle_id}
                           </td>
                           <td style={{ padding: '8px 8px', fontFamily: 'var(--font-mono, monospace)', fontWeight: 600 }}>
                             {plateDisplay}
                           </td>
-                          <td style={{ padding: '8px 8px', textTransform: 'capitalize', color: '#475569' }}>
+                          <td style={{ padding: '8px 8px', textTransform: 'capitalize', color: '#9DB0C9' }}>
                             {v.vehicle_class}
                           </td>
                           <td style={{ padding: '8px 8px', textAlign: 'center' }}>
                             <span style={{
                               padding: '2px 6px',
-                              backgroundColor: v.camera_count > 1 ? '#e0f2fe' : '#f1f5f9',
-                              color: v.camera_count > 1 ? '#0369a1' : '#64748b',
+                              backgroundColor: v.camera_count > 1 ? 'rgba(0, 200, 255, 0.15)' : '#071426',
+                              color: v.camera_count > 1 ? '#00C8FF' : '#9DB0C9',
                               borderRadius: '4px',
                               fontWeight: 700,
-                              fontSize: '11px'
+                              fontSize: '11px',
+                              border: '1px solid rgba(0, 200, 255, 0.2)'
                             }}>
                               {v.camera_count || v.camera_observations?.length || 1}
                             </span>
                           </td>
-                          <td style={{ padding: '8px 8px', color: '#64748b', fontFamily: 'var(--font-mono, monospace)', fontSize: '11px' }}>
+                          <td style={{ padding: '8px 8px', color: '#9DB0C9', fontFamily: 'var(--font-mono, monospace)', fontSize: '11px' }}>
                             {v.last_seen_cam || 'N/A'}
                           </td>
-                          <td style={{ padding: '8px 8px', textAlign: 'right', fontWeight: 600, color: '#0f766e' }}>
+                          <td style={{ padding: '8px 8px', textAlign: 'right', fontWeight: 600, color: '#4ade80' }}>
                             {confPct}
                           </td>
                           <td style={{ padding: '8px 8px', textAlign: 'center' }}>
@@ -1532,9 +1451,9 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                               style={{
                                 padding: '3px 8px',
                                 borderRadius: '4px',
-                                backgroundColor: isSelected ? '#003366' : '#f1f5f9',
-                                color: isSelected ? '#ffffff' : '#003366',
-                                border: '1px solid #cbd5e1',
+                                backgroundColor: isSelected ? '#168BFF' : '#071426',
+                                color: isSelected ? '#ffffff' : '#00C8FF',
+                                border: '1px solid rgba(0, 200, 255, 0.25)',
                                 fontSize: '10.5px',
                                 fontWeight: 700,
                                 cursor: 'pointer'
@@ -1557,21 +1476,22 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                 <div>
                   {/* Selected Vehicle Info Card */}
                   <div style={{
-                    backgroundColor: '#f8fafc',
+                    backgroundColor: '#071426',
                     borderRadius: '12px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid rgba(0, 200, 255, 0.2)',
                     padding: '1.25rem',
                     marginBottom: '1rem',
                     position: 'relative'
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-                      <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b' }}>
+                      <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#9DB0C9' }}>
                         Selected Vehicle Record
                       </span>
                       <span style={{
                         padding: '2px 8px',
-                        backgroundColor: '#dbeafe',
-                        color: '#1e40af',
+                        backgroundColor: 'rgba(22, 139, 255, 0.15)',
+                        color: '#00C8FF',
+                        border: '1px solid rgba(0, 200, 255, 0.3)',
                         borderRadius: '9999px',
                         fontSize: '11px',
                         fontWeight: 700
@@ -1582,48 +1502,48 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', marginBottom: '1rem' }}>
                       <div>
-                        <span style={{ fontSize: '11px', color: '#64748b', display: 'block' }}>Global Vehicle ID</span>
-                        <strong style={{ fontSize: '16px', color: '#003366', fontFamily: 'var(--font-mono, monospace)' }}>
+                        <span style={{ fontSize: '11px', color: '#9DB0C9', display: 'block' }}>Global Vehicle ID</span>
+                        <strong style={{ fontSize: '16px', color: '#00C8FF', fontFamily: 'var(--font-mono, monospace)' }}>
                           {selectedVehicle.global_vehicle_id}
                         </strong>
                       </div>
                       <div>
-                        <span style={{ fontSize: '11px', color: '#64748b', display: 'block' }}>License Plate</span>
-                        <strong style={{ fontSize: '15px', color: '#0f172a', fontFamily: 'var(--font-mono, monospace)' }}>
+                        <span style={{ fontSize: '11px', color: '#9DB0C9', display: 'block' }}>License Plate</span>
+                        <strong style={{ fontSize: '15px', color: '#EAF2FF', fontFamily: 'var(--font-mono, monospace)' }}>
                           {selectedVehicle.plate_text || 'Plate Not Available'}
                         </strong>
                       </div>
                       <div>
-                        <span style={{ fontSize: '11px', color: '#64748b', display: 'block' }}>AI Match Confidence</span>
-                        <strong style={{ fontSize: '15px', color: '#0f766e' }}>
+                        <span style={{ fontSize: '11px', color: '#9DB0C9', display: 'block' }}>AI Match Confidence</span>
+                        <strong style={{ fontSize: '15px', color: '#4ade80' }}>
                           {selectedVehicle.match_confidence
                             ? (selectedVehicle.match_confidence > 1 ? `${selectedVehicle.match_confidence.toFixed(1)}%` : `${(selectedVehicle.match_confidence * 100).toFixed(1)}%`)
                             : 'N/A'}
                         </strong>
                       </div>
                       <div>
-                        <span style={{ fontSize: '11px', color: '#64748b', display: 'block' }}>Cameras Detected</span>
-                        <strong style={{ fontSize: '15px', color: '#003366' }}>
+                        <span style={{ fontSize: '11px', color: '#9DB0C9', display: 'block' }}>Cameras Detected</span>
+                        <strong style={{ fontSize: '15px', color: '#EAF2FF' }}>
                           {selectedVehicle.camera_count || selectedVehicle.camera_observations?.length || 1}
                         </strong>
                       </div>
                       <div>
-                        <span style={{ fontSize: '11px', color: '#64748b', display: 'block' }}>First Seen</span>
-                        <strong style={{ fontSize: '13px', color: '#334155' }}>
+                        <span style={{ fontSize: '11px', color: '#9DB0C9', display: 'block' }}>First Seen</span>
+                        <strong style={{ fontSize: '13px', color: '#EAF2FF' }}>
                           {selectedVehicle.first_seen_cam || 'N/A'}
                         </strong>
                       </div>
                       <div>
-                        <span style={{ fontSize: '11px', color: '#64748b', display: 'block' }}>Last Seen</span>
-                        <strong style={{ fontSize: '13px', color: '#334155' }}>
+                        <span style={{ fontSize: '11px', color: '#9DB0C9', display: 'block' }}>Last Seen</span>
+                        <strong style={{ fontSize: '13px', color: '#EAF2FF' }}>
                           {selectedVehicle.last_seen_cam || 'N/A'}
                         </strong>
                       </div>
                     </div>
 
                     {/* Camera Sequence Badges */}
-                    <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '0.75rem' }}>
-                      <span style={{ fontSize: '11px', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '6px' }}>
+                    <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.75rem' }}>
+                      <span style={{ fontSize: '11px', fontWeight: 700, color: '#9DB0C9', display: 'block', marginBottom: '6px' }}>
                         Camera Sequence:
                       </span>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
@@ -1632,26 +1552,27 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                             <React.Fragment key={camId}>
                               <span style={{
                                 padding: '4px 10px',
-                                backgroundColor: '#003366',
-                                color: '#ffffff',
+                                backgroundColor: '#0D1B2D',
+                                color: '#00C8FF',
                                 borderRadius: '6px',
                                 fontSize: '11.5px',
                                 fontWeight: 700,
                                 fontFamily: 'var(--font-mono, monospace)',
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: '4px'
+                                gap: '6px',
+                                border: '1px solid rgba(0, 200, 255, 0.25)'
                               }}>
-                                <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#38bdf8' }} />
+                                <span style={{ width: '6px', height: '6px', borderRadius: '9999px', backgroundColor: '#00C8FF' }} />
                                 {camId}
                               </span>
                               {idx < selectedVehicle.camera_observations.length - 1 && (
-                                <span style={{ color: '#0284c7', fontWeight: 800, fontSize: '14px' }}>→</span>
+                                <span style={{ color: '#168BFF', fontWeight: 800, fontSize: '14px' }}>→</span>
                               )}
                             </React.Fragment>
                           ))
                         ) : (
-                          <span style={{ fontSize: '12px', color: '#64748b' }}>No camera observations recorded</span>
+                          <span style={{ fontSize: '12px', color: '#9DB0C9' }}>No camera observations recorded</span>
                         )}
                       </div>
                     </div>
@@ -1660,19 +1581,19 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                   {/* Vehicle Timeline */}
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                      <h4 style={{ fontSize: '13px', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.05em', margin: 0 }}>
+                      <h4 style={{ fontSize: '13px', fontWeight: 800, color: '#EAF2FF', textTransform: 'uppercase', letterSpacing: '0.05em', margin: 0 }}>
                         Vehicle Observation Timeline
                       </h4>
                       {trajectoryPolyline.length > 1 && (
-                        <span style={{ fontSize: '11px', color: '#0284c7', fontWeight: 700 }}>
+                        <span style={{ fontSize: '11px', color: '#00C8FF', fontWeight: 700 }}>
                           ✓ Highlighted on GIS Map
                         </span>
                       )}
                     </div>
 
                     <div style={{
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e2e8f0',
+                      backgroundColor: '#071426',
+                      border: '1px solid rgba(0, 200, 255, 0.15)',
                       borderRadius: '10px',
                       padding: '1rem',
                       maxHeight: '220px',
@@ -1681,7 +1602,7 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                       {selectedVehicle.timeline && selectedVehicle.timeline.length > 0 ? (
                         <div style={{ position: 'relative', paddingLeft: '1rem' }}>
                           {/* Timeline vertical bar */}
-                          <div style={{ position: 'absolute', left: '19px', top: '10px', bottom: '10px', width: '2px', backgroundColor: '#cbd5e1' }} />
+                          <div style={{ position: 'absolute', left: '19px', top: '10px', bottom: '10px', width: '2px', backgroundColor: 'rgba(0, 200, 255, 0.25)' }} />
 
                           {selectedVehicle.timeline.map((step, idx) => (
                             <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: '12px', position: 'relative' }}>
@@ -1689,15 +1610,15 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                                 width: '10px',
                                 height: '10px',
                                 borderRadius: '9999px',
-                                backgroundColor: idx === 0 ? '#10b981' : idx === selectedVehicle.timeline.length - 1 ? '#dc2626' : '#0284c7',
-                                border: '2px solid #ffffff',
-                                boxShadow: '0 0 4px rgba(0,0,0,0.2)',
+                                backgroundColor: idx === 0 ? '#10b981' : idx === selectedVehicle.timeline.length - 1 ? '#ef4444' : '#00C8FF',
+                                border: '2px solid #071426',
+                                boxShadow: '0 0 6px rgba(0, 200, 255, 0.4)',
                                 marginTop: '4px',
                                 zIndex: 2
                               }} />
                               <div style={{ flex: 1 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                  <strong style={{ fontSize: '12.5px', color: '#003366', fontFamily: 'var(--font-mono, monospace)' }}>
+                                  <strong style={{ fontSize: '12.5px', color: '#00C8FF', fontFamily: 'var(--font-mono, monospace)' }}>
                                     {step.camera_id}
                                   </strong>
                                   <span style={{
@@ -1705,16 +1626,16 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                                     fontWeight: 700,
                                     padding: '1px 6px',
                                     borderRadius: '4px',
-                                    backgroundColor: idx === 0 ? '#ecfdf5' : idx === selectedVehicle.timeline.length - 1 ? '#fef2f2' : '#f0f9ff',
-                                    color: idx === 0 ? '#065f46' : idx === selectedVehicle.timeline.length - 1 ? '#991b1b' : '#0369a1'
+                                    backgroundColor: idx === 0 ? 'rgba(16, 185, 129, 0.15)' : idx === selectedVehicle.timeline.length - 1 ? 'rgba(239, 68, 68, 0.15)' : 'rgba(22, 139, 255, 0.15)',
+                                    color: idx === 0 ? '#4ade80' : idx === selectedVehicle.timeline.length - 1 ? '#fca5a5' : '#38bdf8'
                                   }}>
                                     {step.status}
                                   </span>
                                 </div>
-                                <div style={{ fontSize: '11.5px', color: '#475569' }}>
+                                <div style={{ fontSize: '11.5px', color: '#EAF2FF' }}>
                                   {step.road_name}
                                 </div>
-                                <div style={{ fontSize: '11px', color: '#94a3b8', fontFamily: 'var(--font-mono, monospace)' }}>
+                                <div style={{ fontSize: '11px', color: '#9DB0C9', fontFamily: 'var(--font-mono, monospace)' }}>
                                   Timestamp: {step.timestamp}
                                 </div>
                               </div>
@@ -1722,7 +1643,7 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                           ))}
                         </div>
                       ) : (
-                        <div style={{ padding: '1rem', textAlign: 'center', color: '#64748b', fontSize: '12px' }}>
+                        <div style={{ padding: '1rem', textAlign: 'center', color: '#9DB0C9', fontSize: '12px' }}>
                           No chronological timeline sightings available for this vehicle.
                         </div>
                       )}
@@ -1730,9 +1651,9 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                   </div>
                 </div>
               ) : (
-                <div style={{ padding: '3rem', textAlign: 'center', color: '#64748b', border: '1px dashed #cbd5e1', borderRadius: '12px' }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '36px', color: '#94a3b8', marginBottom: '8px' }}>search</span>
-                  <p style={{ margin: 0, fontSize: '13px' }}>Select a vehicle from the table or search above to view detailed trajectory and timeline intelligence.</p>
+                <div style={{ padding: '3rem', textAlign: 'center', color: '#9DB0C9', border: '1px dashed rgba(0, 200, 255, 0.25)', borderRadius: '12px', backgroundColor: '#071426' }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '36px', color: '#00C8FF', marginBottom: '8px' }}>search</span>
+                  <p style={{ margin: 0, fontSize: '13px', color: '#EAF2FF' }}>Select a vehicle from the table or search above to view detailed trajectory and timeline intelligence.</p>
                 </div>
               )}
             </div>
@@ -1743,18 +1664,18 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
       {/* 4. TRAFFIC ALERTS & INCIDENT QUEUE SECTION (Preserved) */}
       <section className="container-7xl" style={{ paddingBottom: '2.5rem' }}>
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: '#0D1B2D',
           borderRadius: '16px',
-          border: '1px solid #e2e8f0',
+          border: '1px solid rgba(0, 200, 255, 0.15)',
           padding: '1.5rem',
-          boxShadow: '0 2px 8px rgba(0, 35, 80, 0.04)'
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
             <div>
-              <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#003366', margin: 0 }}>
+              <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#EAF2FF', margin: 0 }}>
                 Corridor Enforcement Alerts &amp; Incidents
               </h3>
-              <p style={{ fontSize: '12px', color: '#64748b', margin: '2px 0 0 0' }}>
+              <p style={{ fontSize: '12px', color: '#9DB0C9', margin: '4px 0 0 0' }}>
                 Active safety alerts, speed violations, and flow restrictions across surveillance sectors.
               </p>
             </div>
@@ -1762,15 +1683,18 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
               type="button"
               onClick={() => setRoute && setRoute('/tracking')}
               style={{
-                padding: '6px 12px',
+                padding: '6px 14px',
                 borderRadius: '6px',
-                border: '1px solid #cbd5e1',
-                backgroundColor: '#ffffff',
-                color: '#003366',
+                border: '1px solid rgba(0, 200, 255, 0.25)',
+                backgroundColor: '#071426',
+                color: '#00C8FF',
                 fontWeight: 700,
                 fontSize: '12px',
-                cursor: 'pointer'
+                cursor: 'pointer',
+                transition: 'all 0.15s ease'
               }}
+              onMouseOver={(e) => { e.currentTarget.style.borderColor = '#00C8FF'; }}
+              onMouseOut={(e) => { e.currentTarget.style.borderColor = 'rgba(0, 200, 255, 0.25)'; }}
             >
               View Trajectory Map →
             </button>
@@ -1781,8 +1705,8 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
               <div
                 key={alert.id}
                 style={{
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
+                  backgroundColor: '#071426',
+                  border: '1px solid rgba(0, 200, 255, 0.15)',
                   borderRadius: '8px',
                   padding: '12px',
                   display: 'flex',
@@ -1792,29 +1716,30 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <strong style={{ fontSize: '12.5px', color: '#003366' }}>{alert.type}</strong>
+                    <strong style={{ fontSize: '12.5px', color: '#EAF2FF' }}>{alert.type}</strong>
                     <span style={{
                       fontSize: '10px',
                       fontWeight: 700,
                       padding: '1px 6px',
                       borderRadius: '4px',
-                      backgroundColor: alert.severity === 'Critical' ? '#fee2e2' : '#fef3c7',
-                      color: alert.severity === 'Critical' ? '#991b1b' : '#92400e',
+                      backgroundColor: alert.severity === 'Critical' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(234, 179, 8, 0.2)',
+                      color: alert.severity === 'Critical' ? '#fca5a5' : '#facc15',
+                      border: `1px solid ${alert.severity === 'Critical' ? 'rgba(239, 68, 68, 0.4)' : 'rgba(234, 179, 8, 0.4)'}`,
                       textTransform: 'uppercase'
                     }}>
                       {alert.severity}
                     </span>
                   </div>
-                  <div style={{ fontSize: '12px', color: '#334155', fontFamily: 'var(--font-mono, monospace)', fontWeight: 700 }}>
+                  <div style={{ fontSize: '12px', color: '#00C8FF', fontFamily: 'var(--font-mono, monospace)', fontWeight: 700 }}>
                     {alert.plate}
                   </div>
-                  <div style={{ fontSize: '11px', color: '#64748b' }}>
+                  <div style={{ fontSize: '11px', color: '#9DB0C9' }}>
                     {alert.location}
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px', fontSize: '10.5px', color: '#94a3b8', borderTop: '1px solid #f1f5f9', paddingTop: '6px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px', fontSize: '10.5px', color: '#9DB0C9', borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '6px' }}>
                   <span>{alert.time}</span>
-                  <span style={{ fontWeight: 600, color: '#475569' }}>{alert.status}</span>
+                  <span style={{ fontWeight: 600, color: '#4ade80' }}>{alert.status}</span>
                 </div>
               </div>
             ))}

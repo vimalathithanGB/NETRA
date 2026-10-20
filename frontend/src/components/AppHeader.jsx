@@ -35,9 +35,9 @@ export default function AppHeader({
 
   return (
     <header style={{
-      backgroundColor: '#ffffff',
-      borderBottom: '1px solid #d0dbe7',
-      boxShadow: '0 1px 3px rgba(0, 30, 60, 0.05)',
+      backgroundColor: '#050D1B',
+      borderBottom: '1px solid rgba(0, 200, 255, 0.15)',
+      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
       position: 'sticky',
       top: 0,
       zIndex: 30,
@@ -65,18 +65,19 @@ export default function AppHeader({
           <div style={{
             width: '32px',
             height: '32px',
-            borderRadius: '4px',
-            backgroundColor: '#f8fafc',
-            border: '1px solid #cbd5e1',
+            borderRadius: '6px',
+            backgroundColor: '#0D1B2D',
+            border: '1px solid rgba(0, 200, 255, 0.3)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
+            boxShadow: '0 0 10px rgba(0, 200, 255, 0.15)'
           }} title="Government of India">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L9 7H15L12 2Z" fill="#003366" />
-              <rect x="7" y="9" width="10" height="6" rx="1" fill="#003366" />
+              <path d="M12 2L9 7H15L12 2Z" fill="#00C8FF" />
+              <rect x="7" y="9" width="10" height="6" rx="1" fill="#00C8FF" />
               <circle cx="12" cy="12" r="1.5" fill="#ffffff" />
-              <rect x="4" y="16" width="16" height="2" fill="#003366" />
+              <rect x="4" y="16" width="16" height="2" fill="#00C8FF" />
               <rect x="6" y="19" width="12" height="1.5" fill="#ff9933" />
             </svg>
           </div>
@@ -85,18 +86,18 @@ export default function AppHeader({
             <div style={{
               fontSize: '11px',
               fontWeight: 700,
-              color: '#00677d',
+              color: '#00C8FF',
               display: 'flex',
               alignItems: 'center',
               gap: '6px'
             }}>
               <span>भारत सरकार</span>
-              <span style={{ color: '#cbd5e1' }}>|</span>
+              <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>|</span>
               <span>Government of India</span>
-              <span style={{ color: '#cbd5e1' }}>•</span>
-              <span style={{ color: '#475569', fontWeight: 500 }}>Ministry of Road Transport and Highways (MoRTH)</span>
+              <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
+              <span style={{ color: '#9DB0C9', fontWeight: 500 }}>Ministry of Road Transport and Highways (MoRTH)</span>
             </div>
-            <div style={{ fontSize: '13px', fontWeight: 800, color: '#001e40' }}>
+            <div style={{ fontSize: '13px', fontWeight: 800, color: '#EAF2FF' }}>
               National Traffic Command Center Console
             </div>
           </div>
@@ -105,12 +106,12 @@ export default function AppHeader({
         {/* Right: Telemetry Time | 24x7 Control Room | Help | SIH 2026 */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '11px' }}>
           {/* Live Clock */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#475569', fontFamily: 'var(--font-mono)' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '14px', color: '#0284c7' }}>schedule</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#EAF2FF', fontFamily: 'var(--font-mono)' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: '15px', color: '#00C8FF' }}>schedule</span>
             <span>{currentTime || '19-Sep-2026 | 09:30:00 IST'}</span>
           </div>
 
-          <span style={{ color: '#cbd5e1' }}>|</span>
+          <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>|</span>
 
           {/* 24x7 Control Room */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
@@ -118,13 +119,13 @@ export default function AppHeader({
               width: '7px',
               height: '7px',
               borderRadius: '9999px',
-              backgroundColor: '#16a34a',
-              boxShadow: '0 0 6px #16a34a'
+              backgroundColor: '#4ade80',
+              boxShadow: '0 0 8px #4ade80'
             }} className="animate-pulse-subtle" />
-            <span style={{ fontWeight: 700, color: '#166534' }}>24x7 Control Room Active</span>
+            <span style={{ fontWeight: 700, color: '#4ade80' }}>24x7 Control Room Active</span>
           </div>
 
-          <span style={{ color: '#cbd5e1' }}>|</span>
+          <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>|</span>
 
           {/* SIH 2026 Pill */}
           <div style={{
@@ -132,33 +133,36 @@ export default function AppHeader({
             alignItems: 'center',
             gap: '5px',
             padding: '2px 8px',
-            backgroundColor: '#f0f9ff',
-            border: '1px solid #bae6fd',
-            color: '#0369a1',
+            backgroundColor: 'rgba(22, 139, 255, 0.15)',
+            border: '1px solid rgba(0, 200, 255, 0.3)',
+            color: '#00C8FF',
             borderRadius: '4px',
             fontSize: '10.5px',
             fontWeight: 700
           }}>
-            <span style={{ width: '5px', height: '5px', borderRadius: '9999px', backgroundColor: '#0284c7' }} className="animate-pulse-subtle" />
+            <span style={{ width: '5px', height: '5px', borderRadius: '9999px', backgroundColor: '#00C8FF' }} className="animate-pulse-subtle" />
             <span>SIH 2026</span>
           </div>
 
-          <span style={{ color: '#cbd5e1' }}>|</span>
+          <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>|</span>
 
           {/* Language & Accessibility Controls */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <button
               onClick={() => setLanguage && setLanguage(language === 'en' ? 'hi' : 'en')}
               style={{
-                background: '#f1f5f9',
-                border: '1px solid #cbd5e1',
-                padding: '2px 6px',
+                background: '#0D1B2D',
+                border: '1px solid rgba(0, 200, 255, 0.25)',
+                padding: '3px 8px',
                 borderRadius: '4px',
                 fontSize: '10.5px',
                 fontWeight: 600,
-                color: '#334155',
-                cursor: 'pointer'
+                color: '#EAF2FF',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease'
               }}
+              onMouseOver={(e) => { e.currentTarget.style.borderColor = '#00C8FF'; }}
+              onMouseOut={(e) => { e.currentTarget.style.borderColor = 'rgba(0, 200, 255, 0.25)'; }}
             >
               {language === 'en' ? 'हिंदी' : 'English'}
             </button>
@@ -167,15 +171,18 @@ export default function AppHeader({
               onClick={() => setFontScale && setFontScale(fontScale === 'md' ? 'lg' : 'md')}
               title="Toggle Font Size"
               style={{
-                background: '#f1f5f9',
-                border: '1px solid #cbd5e1',
-                padding: '2px 6px',
+                background: '#0D1B2D',
+                border: '1px solid rgba(0, 200, 255, 0.25)',
+                padding: '3px 8px',
                 borderRadius: '4px',
                 fontSize: '10.5px',
                 fontWeight: 700,
-                color: '#334155',
-                cursor: 'pointer'
+                color: '#EAF2FF',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease'
               }}
+              onMouseOver={(e) => { e.currentTarget.style.borderColor = '#00C8FF'; }}
+              onMouseOut={(e) => { e.currentTarget.style.borderColor = 'rgba(0, 200, 255, 0.25)'; }}
             >
               A{fontScale === 'lg' ? '-' : '+'}
             </button>
@@ -188,17 +195,18 @@ export default function AppHeader({
             style={{
               background: 'none',
               border: 'none',
-              color: '#64748b',
+              color: '#9DB0C9',
               cursor: 'pointer',
               padding: '2px 4px',
               display: 'flex',
               alignItems: 'center',
-              gap: '3px',
+              gap: '4px',
               fontSize: '11px',
-              fontWeight: 600
+              fontWeight: 600,
+              transition: 'color 0.15s ease'
             }}
-            onMouseOver={(e) => { e.currentTarget.style.color = '#dc2626'; }}
-            onMouseOut={(e) => { e.currentTarget.style.color = '#64748b'; }}
+            onMouseOver={(e) => { e.currentTarget.style.color = '#f87171'; }}
+            onMouseOut={(e) => { e.currentTarget.style.color = '#9DB0C9'; }}
           >
             <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>lock</span>
             <span>Lock</span>

@@ -317,13 +317,13 @@ export default function LiveVideoTestingPage({ setRoute }) {
       {/* Page Title Bar */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#00677d', letterSpacing: '0.06em' }}>
+          <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#00C8FF', letterSpacing: '0.08em' }}>
             Optical Intelligence Verification Unit
           </div>
-          <h1 style={{ fontSize: '22px', fontWeight: 800, color: '#001e40', margin: 0 }}>
+          <h1 style={{ fontSize: '22px', fontWeight: 800, color: '#EAF2FF', margin: 0 }}>
             Live Video Testing Console
           </h1>
-          <p style={{ fontSize: '12.5px', color: '#64748b', margin: '2px 0 0 0' }}>
+          <p style={{ fontSize: '12.5px', color: '#9DB0C9', margin: '3px 0 0 0' }}>
             Upload raw surveillance feeds, associate with registered nodes, and execute the full NETRA AI Pipeline
           </p>
         </div>
@@ -333,11 +333,11 @@ export default function LiveVideoTestingPage({ setRoute }) {
           <div style={{
             fontSize: '11.5px',
             fontWeight: 700,
-            padding: '5px 12px',
-            borderRadius: '6px',
-            backgroundColor: isBusy ? 'rgba(234, 179, 8, 0.12)' : jobState.status === 'COMPLETED' ? 'rgba(22, 163, 74, 0.12)' : 'rgba(56, 189, 248, 0.1)',
-            color: isBusy ? '#ca8a04' : jobState.status === 'COMPLETED' ? '#16a34a' : '#0284c7',
-            border: `1px solid ${isBusy ? 'rgba(234, 179, 8, 0.3)' : jobState.status === 'COMPLETED' ? 'rgba(22, 163, 74, 0.3)' : 'rgba(56, 189, 248, 0.25)'}`,
+            padding: '6px 14px',
+            borderRadius: '8px',
+            backgroundColor: isBusy ? 'rgba(234, 179, 8, 0.15)' : jobState.status === 'COMPLETED' ? 'rgba(74, 222, 128, 0.15)' : 'rgba(0, 200, 255, 0.12)',
+            color: isBusy ? '#facc15' : jobState.status === 'COMPLETED' ? '#4ade80' : '#00C8FF',
+            border: `1px solid ${isBusy ? 'rgba(234, 179, 8, 0.3)' : jobState.status === 'COMPLETED' ? 'rgba(74, 222, 128, 0.3)' : 'rgba(0, 200, 255, 0.3)'}`,
             display: 'flex',
             alignItems: 'center',
             gap: '6px'
@@ -352,20 +352,21 @@ export default function LiveVideoTestingPage({ setRoute }) {
             <button
               onClick={handleReset}
               style={{
-                backgroundColor: '#ffffff',
-                border: '1px solid #cbd5e1',
-                padding: '5px 12px',
-                borderRadius: '6px',
+                backgroundColor: '#0D1B2D',
+                border: '1px solid rgba(0, 200, 255, 0.25)',
+                padding: '6px 14px',
+                borderRadius: '8px',
                 fontSize: '12px',
                 fontWeight: 600,
-                color: '#334155',
+                color: '#EAF2FF',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '4px'
+                gap: '6px',
+                transition: 'all 0.15s ease'
               }}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>refresh</span>
+              <span className="material-symbols-outlined" style={{ fontSize: '15px', color: '#00C8FF' }}>refresh</span>
               Test Another Video
             </button>
           )}
@@ -374,43 +375,44 @@ export default function LiveVideoTestingPage({ setRoute }) {
 
       {/* Processed Multi-Camera Feeds Banner */}
       <div style={{
-        backgroundColor: '#ffffff',
-        borderRadius: '8px',
-        border: '1px solid #d0dbe7',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-        padding: '1rem 1.25rem',
-        marginBottom: '1.25rem',
+        backgroundColor: '#0D1B2D',
+        borderRadius: '12px',
+        border: '1px solid rgba(0, 200, 255, 0.2)',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+        padding: '1.25rem 1.5rem',
+        marginBottom: '1.5rem',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: '12px'
+        gap: '14px'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '6px',
-            backgroundColor: '#003366',
+            width: '40px',
+            height: '40px',
+            borderRadius: '10px',
+            backgroundColor: 'rgba(0, 200, 255, 0.15)',
+            border: '1px solid rgba(0, 200, 255, 0.3)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#ffffff'
+            color: '#00C8FF'
           }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>video_library</span>
+            <span className="material-symbols-outlined" style={{ fontSize: '22px' }}>video_library</span>
           </div>
           <div>
-            <div style={{ fontSize: '13px', fontWeight: 800, color: '#001e40', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <div style={{ fontSize: '13px', fontWeight: 800, color: '#EAF2FF', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
               Processed Optical Surveillance Feeds
             </div>
-            <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+            <div style={{ fontSize: '12px', color: '#9DB0C9', marginTop: '2px' }}>
               Select an uploaded &amp; AI-processed video feed to inspect live detections, plate recognition, and Re-ID tracks.
             </div>
           </div>
         </div>
 
         {/* Action Buttons for the 3 processed videos */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           {[
             { id: 'JOB-CAM01-155508', name: 'video_20261013_155508.mp4', cam: 'CAM_01', title: 'Video 1 (CAM_01 • Avinashi Rd)', badge: '45 Tracks • TN34T2858' },
             { id: 'JOB-CAM02-155602', name: 'video_20261013_155602.mp4', cam: 'CAM_02', title: 'Video 2 (CAM_02 • Central)', badge: '48 Tracks • TN34L0981' },
@@ -440,25 +442,25 @@ export default function LiveVideoTestingPage({ setRoute }) {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '8px',
-                  padding: '8px 14px',
-                  borderRadius: '6px',
-                  border: isSelected ? '2px solid #003366' : '1px solid #cbd5e1',
-                  backgroundColor: isSelected ? 'rgba(0, 51, 102, 0.08)' : '#ffffff',
-                  color: isSelected ? '#001e40' : '#475569',
+                  gap: '10px',
+                  padding: '9px 15px',
+                  borderRadius: '8px',
+                  border: isSelected ? '1px solid #00C8FF' : '1px solid rgba(0, 200, 255, 0.15)',
+                  backgroundColor: isSelected ? 'rgba(22, 139, 255, 0.18)' : '#071426',
+                  color: isSelected ? '#00C8FF' : '#EAF2FF',
                   fontWeight: isSelected ? 800 : 600,
                   fontSize: '12px',
                   cursor: 'pointer',
-                  boxShadow: isSelected ? '0 1px 3px rgba(0, 51, 102, 0.15)' : 'none',
+                  boxShadow: isSelected ? '0 0 14px rgba(0, 200, 255, 0.2)' : 'none',
                   transition: 'all 0.15s ease'
                 }}
               >
-                <span className="material-symbols-outlined" style={{ fontSize: '18px', color: isSelected ? '#003366' : '#94a3b8' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '18px', color: isSelected ? '#00C8FF' : '#9DB0C9' }}>
                   {isSelected ? 'play_circle' : 'smart_display'}
                 </span>
                 <div style={{ textAlign: 'left' }}>
                   <div>{item.title}</div>
-                  <div style={{ fontSize: '10px', color: isSelected ? '#003366' : '#64748b', fontWeight: 500 }}>{item.badge}</div>
+                  <div style={{ fontSize: '10.5px', color: isSelected ? '#00C8FF' : '#9DB0C9', fontWeight: 500 }}>{item.badge}</div>
                 </div>
               </button>
             );
@@ -476,24 +478,24 @@ export default function LiveVideoTestingPage({ setRoute }) {
 
           {/* Card 1: Camera Node Selection */}
           <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '8px',
-            border: '1px solid #d0dbe7',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            backgroundColor: '#0D1B2D',
+            borderRadius: '12px',
+            border: '1px solid rgba(0, 200, 255, 0.2)',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
             padding: '1.25rem'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-              <span className="material-symbols-outlined" style={{ color: '#003366', fontSize: '20px' }}>videocam</span>
-              <h2 style={{ fontSize: '14px', fontWeight: 800, color: '#001e40', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <span className="material-symbols-outlined" style={{ color: '#00C8FF', fontSize: '20px' }}>videocam</span>
+              <h2 style={{ fontSize: '14px', fontWeight: 800, color: '#EAF2FF', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 1. Select Camera Node
               </h2>
             </div>
-            <p style={{ fontSize: '11.5px', color: '#64748b', margin: '0 0 12px 0' }}>
+            <p style={{ fontSize: '11.5px', color: '#9DB0C9', margin: '0 0 12px 0' }}>
               Associate the test video stream with a registered physical or corridor camera.
             </p>
 
             {cameras.length === 0 ? (
-              <div style={{ padding: '12px', backgroundColor: '#f8fafc', borderRadius: '6px', fontSize: '12px', color: '#64748b', textAlign: 'center' }}>
+              <div style={{ padding: '12px', backgroundColor: '#071426', borderRadius: '6px', fontSize: '12px', color: '#9DB0C9', textAlign: 'center' }}>
                 Loading verified cameras from database...
               </div>
             ) : (
@@ -504,19 +506,19 @@ export default function LiveVideoTestingPage({ setRoute }) {
                   disabled={isBusy}
                   style={{
                     width: '100%',
-                    padding: '8px 12px',
-                    borderRadius: '6px',
-                    border: '1px solid #cbd5e1',
+                    padding: '9px 12px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(0, 200, 255, 0.25)',
                     fontSize: '12.5px',
                     fontWeight: 700,
-                    color: '#001e40',
-                    backgroundColor: isBusy ? '#f1f5f9' : '#ffffff',
+                    color: '#EAF2FF',
+                    backgroundColor: isBusy ? '#071426' : '#071426',
                     outline: 'none',
                     cursor: isBusy ? 'not-allowed' : 'pointer'
                   }}
                 >
                   {cameras.map((c) => (
-                    <option key={c.id} value={c.id}>
+                    <option key={c.id} value={c.id} style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>
                       {c.id} — {c.name || `Camera ${c.id}`} ({c.roadName || c.road_name || 'Highway Corridor'})
                     </option>
                   ))}
@@ -525,36 +527,36 @@ export default function LiveVideoTestingPage({ setRoute }) {
                 {/* Camera Telemetry Metadata Box */}
                 {selectedCamera && (
                   <div style={{
-                    padding: '10px 12px',
-                    borderRadius: '6px',
-                    backgroundColor: '#f8fafc',
-                    border: '1px solid #e2e8f0',
+                    padding: '12px',
+                    borderRadius: '8px',
+                    backgroundColor: '#071426',
+                    border: '1px solid rgba(0, 200, 255, 0.15)',
                     fontSize: '11.5px',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '4px'
+                    gap: '5px'
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: '#64748b' }}>Camera Node:</span>
-                      <span style={{ fontWeight: 700, color: '#001e40' }}>{selectedCamera.id}</span>
+                      <span style={{ color: '#9DB0C9' }}>Camera Node:</span>
+                      <span style={{ fontWeight: 700, color: '#00C8FF' }}>{selectedCamera.id}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: '#64748b' }}>Location:</span>
-                      <span style={{ fontWeight: 600, color: '#1e293b' }}>{selectedCamera.locationName || selectedCamera.name || 'Coimbatore Grid'}</span>
+                      <span style={{ color: '#9DB0C9' }}>Location:</span>
+                      <span style={{ fontWeight: 600, color: '#EAF2FF' }}>{selectedCamera.locationName || selectedCamera.name || 'Coimbatore Grid'}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: '#64748b' }}>Corridor Road:</span>
-                      <span style={{ fontWeight: 600, color: '#1e293b' }}>{selectedCamera.roadName || selectedCamera.road_name || 'Avinashi Road'}</span>
+                      <span style={{ color: '#9DB0C9' }}>Corridor Road:</span>
+                      <span style={{ fontWeight: 600, color: '#EAF2FF' }}>{selectedCamera.roadName || selectedCamera.road_name || 'Avinashi Road'}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: '#64748b' }}>Status / FPS:</span>
-                      <span style={{ fontWeight: 700, color: selectedCamera.status === 'online' ? '#16a34a' : '#d97706' }}>
+                      <span style={{ color: '#9DB0C9' }}>Status / FPS:</span>
+                      <span style={{ fontWeight: 700, color: selectedCamera.status === 'online' ? '#4ade80' : '#facc15' }}>
                         {selectedCamera.status?.toUpperCase() || 'ONLINE'} • {selectedCamera.fps || 30} FPS
                       </span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: '#64748b' }}>Geo Coordinates:</span>
-                      <span style={{ fontFamily: 'monospace', fontSize: '11px', color: '#475569' }}>
+                      <span style={{ color: '#9DB0C9' }}>Geo Coordinates:</span>
+                      <span style={{ fontFamily: 'monospace', fontSize: '11px', color: '#00C8FF' }}>
                         {selectedCamera.latitude?.toFixed(4)}, {selectedCamera.longitude?.toFixed(4)}
                       </span>
                     </div>
@@ -566,19 +568,19 @@ export default function LiveVideoTestingPage({ setRoute }) {
 
           {/* Card 2: Video File Input */}
           <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '8px',
-            border: '1px solid #d0dbe7',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            backgroundColor: '#0D1B2D',
+            borderRadius: '12px',
+            border: '1px solid rgba(0, 200, 255, 0.2)',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
             padding: '1.25rem'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-              <span className="material-symbols-outlined" style={{ color: '#003366', fontSize: '20px' }}>upload_file</span>
-              <h2 style={{ fontSize: '14px', fontWeight: 800, color: '#001e40', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <span className="material-symbols-outlined" style={{ color: '#00C8FF', fontSize: '20px' }}>upload_file</span>
+              <h2 style={{ fontSize: '14px', fontWeight: 800, color: '#EAF2FF', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 2. Test Video Input
               </h2>
             </div>
-            <p style={{ fontSize: '11.5px', color: '#64748b', margin: '0 0 12px 0' }}>
+            <p style={{ fontSize: '11.5px', color: '#9DB0C9', margin: '0 0 12px 0' }}>
               Select a traffic video clip (MP4, AVI, MOV). Max size: 150 MB.
             </p>
 
@@ -596,18 +598,18 @@ export default function LiveVideoTestingPage({ setRoute }) {
             <div
               onClick={() => !isBusy && fileInputRef.current?.click()}
               style={{
-                border: `2px dashed ${selectedFile ? '#003366' : '#cbd5e1'}`,
+                border: `2px dashed ${selectedFile ? '#00C8FF' : 'rgba(0, 200, 255, 0.3)'}`,
                 borderRadius: '8px',
                 padding: '1.5rem 1rem',
                 textAlign: 'center',
-                backgroundColor: selectedFile ? 'rgba(0, 51, 102, 0.03)' : '#f8fafc',
+                backgroundColor: selectedFile ? 'rgba(22, 139, 255, 0.12)' : '#071426',
                 cursor: isBusy ? 'not-allowed' : 'pointer',
                 transition: 'all 0.15s ease'
               }}
             >
               <span className="material-symbols-outlined" style={{
                 fontSize: '36px',
-                color: selectedFile ? '#003366' : '#94a3b8',
+                color: selectedFile ? '#00C8FF' : '#9DB0C9',
                 marginBottom: '6px'
               }}>
                 {selectedFile ? 'video_file' : 'cloud_upload'}
@@ -615,22 +617,22 @@ export default function LiveVideoTestingPage({ setRoute }) {
 
               {selectedFile ? (
                 <div>
-                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#001e40', wordBreak: 'break-all' }}>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#EAF2FF', wordBreak: 'break-all' }}>
                     {selectedFile.name}
                   </div>
-                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>
+                  <div style={{ fontSize: '11px', color: '#9DB0C9', marginTop: '3px' }}>
                     {(selectedFile.size / 1024 / 1024).toFixed(2)} MB • {selectedFile.type || 'video/mp4'}
                   </div>
-                  <div style={{ fontSize: '10.5px', color: '#0284c7', marginTop: '6px', fontWeight: 600 }}>
+                  <div style={{ fontSize: '10.5px', color: '#00C8FF', marginTop: '6px', fontWeight: 600 }}>
                     Click to choose a different video
                   </div>
                 </div>
               ) : (
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#EAF2FF' }}>
                     Click to Choose Traffic Video
                   </div>
-                  <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
+                  <div style={{ fontSize: '11px', color: '#9DB0C9', marginTop: '4px' }}>
                     Supports MP4, AVI, MOV (H.264 / AVC)
                   </div>
                 </div>
@@ -646,7 +648,7 @@ export default function LiveVideoTestingPage({ setRoute }) {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#00677d',
+                  color: '#00C8FF',
                   fontSize: '11.5px',
                   fontWeight: 600,
                   textDecoration: 'underline',
@@ -662,7 +664,7 @@ export default function LiveVideoTestingPage({ setRoute }) {
               </button>
 
               {useSampleVideo && (
-                <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#16a34a', backgroundColor: 'rgba(22, 163, 74, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>
+                <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#4ade80', backgroundColor: 'rgba(74, 222, 128, 0.15)', border: '1px solid rgba(74, 222, 128, 0.3)', padding: '2px 8px', borderRadius: '4px' }}>
                   Sample Loaded
                 </span>
               )}
@@ -674,9 +676,9 @@ export default function LiveVideoTestingPage({ setRoute }) {
                 marginTop: '10px',
                 padding: '8px 12px',
                 borderRadius: '6px',
-                backgroundColor: 'rgba(220, 38, 38, 0.1)',
-                border: '1px solid rgba(220, 38, 38, 0.25)',
-                color: '#dc2626',
+                backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                color: '#f87171',
                 fontSize: '11.5px',
                 fontWeight: 600,
                 display: 'flex',
@@ -695,11 +697,11 @@ export default function LiveVideoTestingPage({ setRoute }) {
               style={{
                 marginTop: '1.25rem',
                 width: '100%',
-                padding: '10px 16px',
-                borderRadius: '6px',
-                backgroundColor: isBusy ? '#94a3b8' : !selectedFile || !selectedCameraId ? '#cbd5e1' : '#003366',
-                color: '#ffffff',
-                border: 'none',
+                padding: '12px 18px',
+                borderRadius: '8px',
+                background: isBusy || !selectedFile || !selectedCameraId ? '#071426' : 'linear-gradient(135deg, #168BFF 0%, #00C8FF 100%)',
+                color: isBusy || !selectedFile || !selectedCameraId ? '#9DB0C9' : '#050D1B',
+                border: isBusy || !selectedFile || !selectedCameraId ? '1px solid rgba(0, 200, 255, 0.2)' : 'none',
                 fontSize: '13.5px',
                 fontWeight: 800,
                 letterSpacing: '0.04em',
@@ -708,7 +710,7 @@ export default function LiveVideoTestingPage({ setRoute }) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                boxShadow: isBusy || !selectedFile ? 'none' : '0 2px 6px rgba(0, 51, 102, 0.3)',
+                boxShadow: isBusy || !selectedFile ? 'none' : '0 4px 16px rgba(0, 200, 255, 0.35)',
                 transition: 'all 0.15s ease'
               }}
             >
@@ -724,30 +726,30 @@ export default function LiveVideoTestingPage({ setRoute }) {
 
           {/* Card 3: Execution State & Stepper */}
           <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '8px',
-            border: '1px solid #d0dbe7',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            backgroundColor: '#0D1B2D',
+            borderRadius: '12px',
+            border: '1px solid rgba(0, 200, 255, 0.2)',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
             padding: '1.25rem'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="material-symbols-outlined" style={{ color: '#003366', fontSize: '20px' }}>account_tree</span>
-                <h2 style={{ fontSize: '14px', fontWeight: 800, color: '#001e40', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <span className="material-symbols-outlined" style={{ color: '#00C8FF', fontSize: '20px' }}>account_tree</span>
+                <h2 style={{ fontSize: '14px', fontWeight: 800, color: '#EAF2FF', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   Pipeline Stages
                 </h2>
               </div>
-              <span style={{ fontSize: '11px', fontWeight: 700, color: '#003366' }}>
+              <span style={{ fontSize: '11px', fontWeight: 700, color: '#00C8FF' }}>
                 {jobState.progress_percent}%
               </span>
             </div>
 
             {/* Linear Progress Bar */}
-            <div style={{ width: '100%', height: '6px', backgroundColor: '#e2e8f0', borderRadius: '3px', overflow: 'hidden', marginBottom: '12px' }}>
+            <div style={{ width: '100%', height: '6px', backgroundColor: '#071426', borderRadius: '3px', overflow: 'hidden', marginBottom: '12px', border: '1px solid rgba(0, 200, 255, 0.15)' }}>
               <div style={{
                 width: `${jobState.progress_percent}%`,
                 height: '100%',
-                backgroundColor: jobState.status === 'FAILED' ? '#dc2626' : jobState.status === 'COMPLETED' ? '#16a34a' : '#003366',
+                background: jobState.status === 'FAILED' ? '#ef4444' : jobState.status === 'COMPLETED' ? '#4ade80' : 'linear-gradient(90deg, #168BFF, #00C8FF)',
                 transition: 'width 0.4s ease'
               }} />
             </div>
@@ -757,10 +759,11 @@ export default function LiveVideoTestingPage({ setRoute }) {
               <div style={{
                 fontSize: '11.5px',
                 fontWeight: 600,
-                color: jobState.status === 'FAILED' ? '#dc2626' : '#003366',
-                backgroundColor: jobState.status === 'FAILED' ? 'rgba(220, 38, 38, 0.08)' : 'rgba(0, 51, 102, 0.05)',
-                padding: '6px 10px',
-                borderRadius: '5px',
+                color: jobState.status === 'FAILED' ? '#f87171' : '#00C8FF',
+                backgroundColor: jobState.status === 'FAILED' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(0, 200, 255, 0.12)',
+                border: `1px solid ${jobState.status === 'FAILED' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(0, 200, 255, 0.25)'}`,
+                padding: '7px 12px',
+                borderRadius: '6px',
                 marginBottom: '12px'
               }}>
                 {jobState.stage_label}
@@ -791,12 +794,13 @@ export default function LiveVideoTestingPage({ setRoute }) {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '8px',
-                      padding: '5px 8px',
-                      borderRadius: '4px',
-                      backgroundColor: isCurrent ? 'rgba(0, 51, 102, 0.06)' : 'transparent',
-                      color: isCompleted ? '#16a34a' : isCurrent ? '#003366' : '#94a3b8',
+                      padding: '6px 10px',
+                      borderRadius: '6px',
+                      backgroundColor: isCurrent ? 'rgba(0, 200, 255, 0.12)' : 'transparent',
+                      color: isCompleted ? '#4ade80' : isCurrent ? '#00C8FF' : '#9DB0C9',
                       fontSize: '11.5px',
-                      fontWeight: isCurrent || isCompleted ? 700 : 500
+                      fontWeight: isCurrent || isCompleted ? 700 : 500,
+                      border: isCurrent ? '1px solid rgba(0, 200, 255, 0.25)' : '1px solid transparent'
                     }}
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
@@ -818,22 +822,22 @@ export default function LiveVideoTestingPage({ setRoute }) {
 
           {/* Card A: Annotated Processed Video Player */}
           <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '8px',
-            border: '1px solid #d0dbe7',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            backgroundColor: '#0D1B2D',
+            borderRadius: '12px',
+            border: '1px solid rgba(0, 200, 255, 0.2)',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
             padding: '1.25rem'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="material-symbols-outlined" style={{ color: '#003366', fontSize: '20px' }}>preview</span>
-                <h2 style={{ fontSize: '14px', fontWeight: 800, color: '#001e40', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <span className="material-symbols-outlined" style={{ color: '#00C8FF', fontSize: '20px' }}>preview</span>
+                <h2 style={{ fontSize: '14px', fontWeight: 800, color: '#EAF2FF', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   AI Annotated Video Output
                 </h2>
               </div>
 
               {jobState.status === 'COMPLETED' && (
-                <span style={{ fontSize: '11px', fontWeight: 700, color: '#16a34a', backgroundColor: 'rgba(22, 163, 74, 0.1)', padding: '2px 8px', borderRadius: '4px' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: '#4ade80', backgroundColor: 'rgba(74, 222, 128, 0.15)', border: '1px solid rgba(74, 222, 128, 0.3)', padding: '2px 8px', borderRadius: '4px' }}>
                   H.264 Web Stream Ready
                 </span>
               )}
@@ -843,13 +847,14 @@ export default function LiveVideoTestingPage({ setRoute }) {
             <div style={{
               width: '100%',
               minHeight: '380px',
-              backgroundColor: '#0a192f',
-              borderRadius: '6px',
+              backgroundColor: '#071426',
+              borderRadius: '8px',
               overflow: 'hidden',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              position: 'relative'
+              position: 'relative',
+              border: '1px solid rgba(0, 200, 255, 0.15)'
             }}>
               {jobState.status === 'COMPLETED' && jobState.video_url ? (
                 <video
@@ -865,20 +870,20 @@ export default function LiveVideoTestingPage({ setRoute }) {
                   Your browser does not support HTML5 video streaming.
                 </video>
               ) : isBusy ? (
-                <div style={{ textAlign: 'center', color: '#94a3b8', padding: '2rem' }}>
+                <div style={{ textAlign: 'center', color: '#9DB0C9', padding: '2rem' }}>
                   <div style={{
                     width: '48px',
                     height: '48px',
-                    border: '3px solid rgba(56, 189, 248, 0.2)',
-                    borderTop: '3px solid #38bdf8',
+                    border: '3px solid rgba(0, 200, 255, 0.2)',
+                    borderTop: '3px solid #00C8FF',
                     borderRadius: '50%',
                     margin: '0 auto 1rem auto',
                     animation: 'spin 1s linear infinite'
                   }} />
-                  <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff' }}>
+                  <div style={{ fontSize: '14px', fontWeight: 700, color: '#EAF2FF' }}>
                     Executing AI Neural Models...
                   </div>
-                  <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '4px' }}>
+                  <div style={{ fontSize: '11.5px', color: '#9DB0C9', marginTop: '4px' }}>
                     {jobState.stage_label || 'Detecting vehicles, tracking bounding boxes, and reading plates'}
                   </div>
                 </div>
@@ -886,17 +891,17 @@ export default function LiveVideoTestingPage({ setRoute }) {
                 <div style={{ textAlign: 'center', color: '#f87171', padding: '2rem' }}>
                   <span className="material-symbols-outlined" style={{ fontSize: '48px', color: '#ef4444', marginBottom: '8px' }}>error</span>
                   <div style={{ fontSize: '14px', fontWeight: 700 }}>Processing Failed</div>
-                  <div style={{ fontSize: '11.5px', color: '#cbd5e1', marginTop: '4px', maxWidth: '420px', margin: '4px auto 0 auto' }}>
+                  <div style={{ fontSize: '11.5px', color: '#9DB0C9', marginTop: '4px', maxWidth: '420px', margin: '4px auto 0 auto' }}>
                     {jobState.error || 'An unexpected error occurred during execution.'}
                   </div>
                 </div>
               ) : (
-                <div style={{ textAlign: 'center', color: '#64748b', padding: '2rem' }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: '48px', color: '#475569', marginBottom: '8px' }}>videocam</span>
-                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#cbd5e1' }}>
+                <div style={{ textAlign: 'center', color: '#9DB0C9', padding: '2rem' }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '48px', color: '#00C8FF', marginBottom: '8px' }}>videocam</span>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#EAF2FF' }}>
                     Ready for Video Input
                   </div>
-                  <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '4px' }}>
+                  <div style={{ fontSize: '11.5px', color: '#9DB0C9', marginTop: '4px' }}>
                     Select a camera node and upload traffic footage to view annotated output.
                   </div>
                 </div>
@@ -907,65 +912,65 @@ export default function LiveVideoTestingPage({ setRoute }) {
           {/* Card B: Real AI Telemetry Metrics */}
           {jobState.metrics && (
             <div style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '8px',
-              border: '1px solid #d0dbe7',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+              backgroundColor: '#0D1B2D',
+              borderRadius: '12px',
+              border: '1px solid rgba(0, 200, 255, 0.2)',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
               padding: '1.25rem'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span className="material-symbols-outlined" style={{ color: '#003366', fontSize: '20px' }}>analytics</span>
-                  <h2 style={{ fontSize: '14px', fontWeight: 800, color: '#001e40', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <span className="material-symbols-outlined" style={{ color: '#00C8FF', fontSize: '20px' }}>analytics</span>
+                  <h2 style={{ fontSize: '14px', fontWeight: 800, color: '#EAF2FF', margin: 0, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Real AI Perception Metrics
                   </h2>
                 </div>
 
-                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>
-                  Device: <strong style={{ color: '#003366' }}>{jobState.metrics.device?.toUpperCase() || 'GPU'}</strong> • Time: <strong style={{ color: '#003366' }}>{jobState.metrics.processing_time_sec}s</strong> ({jobState.metrics.pipeline_fps} FPS)
+                <div style={{ fontSize: '11px', color: '#9DB0C9', fontWeight: 600 }}>
+                  Device: <strong style={{ color: '#00C8FF' }}>{jobState.metrics.device?.toUpperCase() || 'GPU'}</strong> • Time: <strong style={{ color: '#00C8FF' }}>{jobState.metrics.processing_time_sec}s</strong> ({jobState.metrics.pipeline_fps} FPS)
                 </div>
               </div>
 
               {/* 6 Grid Metrics */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px', marginBottom: '16px' }}>
-                <div style={{ padding: '10px', borderRadius: '6px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontSize: '10.5px', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>Vehicles Detected</div>
-                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#003366', marginTop: '2px' }}>
+                <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#071426', border: '1px solid rgba(0, 200, 255, 0.15)' }}>
+                  <div style={{ fontSize: '10.5px', color: '#9DB0C9', fontWeight: 700, textTransform: 'uppercase' }}>Vehicles Detected</div>
+                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#00C8FF', marginTop: '3px' }}>
                     {jobState.metrics.vehicles_detected ?? 'N/A'}
                   </div>
                 </div>
 
-                <div style={{ padding: '10px', borderRadius: '6px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontSize: '10.5px', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>ByteTrack Tracks</div>
-                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#00677d', marginTop: '2px' }}>
+                <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#071426', border: '1px solid rgba(0, 200, 255, 0.15)' }}>
+                  <div style={{ fontSize: '10.5px', color: '#9DB0C9', fontWeight: 700, textTransform: 'uppercase' }}>ByteTrack Tracks</div>
+                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#168BFF', marginTop: '3px' }}>
                     {jobState.metrics.vehicle_tracks ?? 'N/A'}
                   </div>
                 </div>
 
-                <div style={{ padding: '10px', borderRadius: '6px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontSize: '10.5px', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>Plate Detections</div>
-                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#0284c7', marginTop: '2px' }}>
+                <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#071426', border: '1px solid rgba(0, 200, 255, 0.15)' }}>
+                  <div style={{ fontSize: '10.5px', color: '#9DB0C9', fontWeight: 700, textTransform: 'uppercase' }}>Plate Detections</div>
+                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#38bdf8', marginTop: '3px' }}>
                     {jobState.metrics.plate_detections ?? 'N/A'}
                   </div>
                 </div>
 
-                <div style={{ padding: '10px', borderRadius: '6px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontSize: '10.5px', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>OCR Reads</div>
-                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#16a34a', marginTop: '2px' }}>
+                <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#071426', border: '1px solid rgba(0, 200, 255, 0.15)' }}>
+                  <div style={{ fontSize: '10.5px', color: '#9DB0C9', fontWeight: 700, textTransform: 'uppercase' }}>OCR Reads</div>
+                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#4ade80', marginTop: '3px' }}>
                     {jobState.metrics.successful_ocr_reads ?? 'N/A'}
                   </div>
                 </div>
 
-                <div style={{ padding: '10px', borderRadius: '6px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontSize: '10.5px', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>Re-ID Embeddings</div>
-                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#7c3aed', marginTop: '2px' }}>
+                <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#071426', border: '1px solid rgba(0, 200, 255, 0.15)' }}>
+                  <div style={{ fontSize: '10.5px', color: '#9DB0C9', fontWeight: 700, textTransform: 'uppercase' }}>Re-ID Embeddings</div>
+                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#c084fc', marginTop: '3px' }}>
                     {jobState.metrics.reid_embeddings ?? 'N/A'}
                   </div>
                 </div>
 
-                <div style={{ padding: '10px', borderRadius: '6px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontSize: '10.5px', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>DB Observations</div>
-                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#ea580c', marginTop: '2px' }}>
+                <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#071426', border: '1px solid rgba(0, 200, 255, 0.15)' }}>
+                  <div style={{ fontSize: '10.5px', color: '#9DB0C9', fontWeight: 700, textTransform: 'uppercase' }}>DB Observations</div>
+                  <div style={{ fontSize: '20px', fontWeight: 900, color: '#fb923c', marginTop: '3px' }}>
                     {jobState.metrics.db_ingested_observations ?? 'N/A'}
                   </div>
                 </div>
@@ -974,49 +979,50 @@ export default function LiveVideoTestingPage({ setRoute }) {
               {/* Detections Records List */}
               {Array.isArray(jobState.metrics.detections) && jobState.metrics.detections.length > 0 && (
                 <div>
-                  <div style={{ fontSize: '12px', fontWeight: 800, color: '#1e293b', marginBottom: '8px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 800, color: '#EAF2FF', marginBottom: '8px' }}>
                     Confirmed Track Observations ({jobState.metrics.detections.length})
                   </div>
-                  <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: '6px' }}>
+                  <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid rgba(0, 200, 255, 0.15)', borderRadius: '8px', backgroundColor: '#071426' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11.5px', textAlign: 'left' }}>
-                      <thead style={{ backgroundColor: '#f8fafc', position: 'sticky', top: 0, zIndex: 10 }}>
-                        <tr style={{ borderBottom: '1px solid #cbd5e1' }}>
-                          <th style={{ padding: '6px 10px', color: '#475569' }}>Track ID</th>
-                          <th style={{ padding: '6px 10px', color: '#475569' }}>Vehicle Class</th>
-                          <th style={{ padding: '6px 10px', color: '#475569' }}>Plate OCR</th>
-                          <th style={{ padding: '6px 10px', color: '#475569' }}>Status</th>
-                          <th style={{ padding: '6px 10px', color: '#475569' }}>Frames</th>
-                          <th style={{ padding: '6px 10px', color: '#475569' }}>Re-ID Samples</th>
+                      <thead style={{ backgroundColor: '#050D1B', position: 'sticky', top: 0, zIndex: 10 }}>
+                        <tr style={{ borderBottom: '1px solid rgba(0, 200, 255, 0.15)' }}>
+                          <th style={{ padding: '8px 12px', color: '#00C8FF' }}>Track ID</th>
+                          <th style={{ padding: '8px 12px', color: '#00C8FF' }}>Vehicle Class</th>
+                          <th style={{ padding: '8px 12px', color: '#00C8FF' }}>Plate OCR</th>
+                          <th style={{ padding: '8px 12px', color: '#00C8FF' }}>Status</th>
+                          <th style={{ padding: '8px 12px', color: '#00C8FF' }}>Frames</th>
+                          <th style={{ padding: '8px 12px', color: '#00C8FF' }}>Re-ID Samples</th>
                         </tr>
                       </thead>
                       <tbody>
                         {jobState.metrics.detections.map((d) => (
-                          <tr key={d.track_id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                            <td style={{ padding: '6px 10px', fontWeight: 700, color: '#003366' }}>
+                          <tr key={d.track_id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)', transition: 'background-color 0.15s' }}>
+                            <td style={{ padding: '8px 12px', fontWeight: 700, color: '#00C8FF', fontFamily: 'var(--font-mono)' }}>
                               #{d.track_id}
                             </td>
-                            <td style={{ padding: '6px 10px', textTransform: 'capitalize' }}>
+                            <td style={{ padding: '8px 12px', textTransform: 'capitalize', color: '#EAF2FF' }}>
                               {d.vehicle_class}
                             </td>
-                            <td style={{ padding: '6px 10px', fontFamily: 'monospace', fontWeight: 700 }}>
-                              {d.plate_text || <span style={{ color: '#94a3b8' }}>None</span>}
+                            <td style={{ padding: '8px 12px', fontFamily: 'monospace', fontWeight: 700, color: '#00C8FF' }}>
+                              {d.plate_text || <span style={{ color: '#9DB0C9' }}>None</span>}
                             </td>
-                            <td style={{ padding: '6px 10px' }}>
+                            <td style={{ padding: '8px 12px' }}>
                               <span style={{
-                                padding: '2px 6px',
+                                padding: '2px 8px',
                                 borderRadius: '4px',
                                 fontSize: '10px',
                                 fontWeight: 700,
-                                backgroundColor: d.plate_status === 'stable' ? 'rgba(22, 163, 74, 0.1)' : 'rgba(148, 163, 184, 0.15)',
-                                color: d.plate_status === 'stable' ? '#16a34a' : '#64748b'
+                                backgroundColor: d.plate_status === 'stable' ? 'rgba(74, 222, 128, 0.15)' : 'rgba(157, 176, 201, 0.15)',
+                                color: d.plate_status === 'stable' ? '#4ade80' : '#9DB0C9',
+                                border: `1px solid ${d.plate_status === 'stable' ? 'rgba(74, 222, 128, 0.3)' : 'rgba(157, 176, 201, 0.25)'}`
                               }}>
                                 {d.plate_status}
                               </span>
                             </td>
-                            <td style={{ padding: '6px 10px', color: '#64748b' }}>
+                            <td style={{ padding: '8px 12px', color: '#9DB0C9' }}>
                               {d.frame_count}
                             </td>
-                            <td style={{ padding: '6px 10px', color: '#7c3aed', fontWeight: 600 }}>
+                            <td style={{ padding: '8px 12px', color: '#c084fc', fontWeight: 600 }}>
                               {d.reid_count}
                             </td>
                           </tr>
@@ -1032,17 +1038,18 @@ export default function LiveVideoTestingPage({ setRoute }) {
                         <button
                           onClick={() => setRoute('/tracking')}
                           style={{
-                            padding: '6px 12px',
-                            borderRadius: '6px',
-                            backgroundColor: '#f1f5f9',
-                            border: '1px solid #cbd5e1',
+                            padding: '8px 14px',
+                            borderRadius: '8px',
+                            backgroundColor: '#071426',
+                            border: '1px solid rgba(0, 200, 255, 0.25)',
                             fontSize: '11.5px',
                             fontWeight: 700,
-                            color: '#003366',
+                            color: '#00C8FF',
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: '4px'
+                            gap: '6px',
+                            transition: 'all 0.15s ease'
                           }}
                         >
                           <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>radar</span>
@@ -1052,17 +1059,18 @@ export default function LiveVideoTestingPage({ setRoute }) {
                         <button
                           onClick={() => setRoute('/anpr')}
                           style={{
-                            padding: '6px 12px',
-                            borderRadius: '6px',
-                            backgroundColor: '#f1f5f9',
-                            border: '1px solid #cbd5e1',
+                            padding: '8px 14px',
+                            borderRadius: '8px',
+                            backgroundColor: '#071426',
+                            border: '1px solid rgba(0, 200, 255, 0.25)',
                             fontSize: '11.5px',
                             fontWeight: 700,
-                            color: '#003366',
+                            color: '#00C8FF',
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: '4px'
+                            gap: '6px',
+                            transition: 'all 0.15s ease'
                           }}
                         >
                           <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>document_scanner</span>

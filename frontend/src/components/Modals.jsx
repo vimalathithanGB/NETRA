@@ -41,20 +41,20 @@ export default function Modals({
       right: 0,
       bottom: 0,
       zIndex: 100,
-      backgroundColor: 'rgba(7, 28, 54, 0.65)',
-      backdropFilter: 'blur(6px)',
+      backgroundColor: 'rgba(5, 13, 27, 0.8)',
+      backdropFilter: 'blur(8px)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       padding: '1rem'
     }}>
       <div style={{
-        backgroundColor: '#ffffff',
+        backgroundColor: '#0D1B2D',
         borderRadius: '16px',
         width: '100%',
         maxWidth: '520px',
-        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.25)',
-        border: '1px solid rgba(214, 227, 255, 0.8)',
+        boxShadow: '0 20px 48px rgba(0, 0, 0, 0.6), 0 0 24px rgba(0, 200, 255, 0.12)',
+        border: '1px solid rgba(0, 200, 255, 0.25)',
         overflow: 'hidden',
         animation: 'fadeIn 0.2s ease-out'
       }}>
@@ -70,8 +70,9 @@ export default function Modals({
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  backgroundColor: '#fff4ea',
-                  color: '#ea580c',
+                  backgroundColor: 'rgba(249, 115, 22, 0.15)',
+                  border: '1px solid rgba(249, 115, 22, 0.3)',
+                  color: '#fb923c',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
@@ -79,13 +80,13 @@ export default function Modals({
                   <span className="material-symbols-outlined" style={{ fontSize: '24px' }}>campaign</span>
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#001e40' }}>Broadcast Traffic Advisory</h3>
-                  <p style={{ fontSize: '12px', color: '#64748b' }}>Dispatch urgent alerts to variable messaging signboards (VMS)</p>
+                  <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#EAF2FF', margin: 0 }}>Broadcast Traffic Advisory</h3>
+                  <p style={{ fontSize: '12px', color: '#9DB0C9', margin: '3px 0 0 0' }}>Dispatch urgent alerts to variable messaging signboards (VMS)</p>
                 </div>
               </div>
               <button
                 onClick={closeModal}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', padding: '4px' }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9DB0C9', padding: '4px' }}
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
@@ -93,7 +94,7 @@ export default function Modals({
 
             <form onSubmit={handleBroadcast}>
               <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#EAF2FF', marginBottom: '6px' }}>
                   Target Corridor / Display Network
                 </label>
                 <select
@@ -101,23 +102,25 @@ export default function Modals({
                   onChange={(e) => setAdvisoryCorridor(e.target.value)}
                   style={{
                     width: '100%',
-                    padding: '0.6rem 0.75rem',
+                    padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid rgba(0, 200, 255, 0.25)',
+                    backgroundColor: '#071426',
+                    color: '#EAF2FF',
                     fontSize: '13px',
                     outline: 'none'
                   }}
                 >
-                  <option>All Coimbatore Corridors (142 Display Boards)</option>
-                  <option>Avinashi Road Express Corridor (CAM_01)</option>
-                  <option>Gandhipuram Central Hub (CAM_02)</option>
-                  <option>Sathy Road Egress Corridor (CAM_03)</option>
-                  <option>Trichy Road Arterial Loop</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>All Coimbatore Corridors (142 Display Boards)</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Avinashi Road Express Corridor (CAM_01)</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Gandhipuram Central Hub (CAM_02)</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Sathy Road Egress Corridor (CAM_03)</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Trichy Road Arterial Loop</option>
                 </select>
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#EAF2FF', marginBottom: '6px' }}>
                   Advisory Severity
                 </label>
                 <select
@@ -125,22 +128,24 @@ export default function Modals({
                   onChange={(e) => setAdvisoryType(e.target.value)}
                   style={{
                     width: '100%',
-                    padding: '0.6rem 0.75rem',
+                    padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid rgba(0, 200, 255, 0.25)',
+                    backgroundColor: '#071426',
+                    color: '#EAF2FF',
                     fontSize: '13px',
                     outline: 'none'
                   }}
                 >
-                  <option>Traffic Congestion &amp; Speed Advisory</option>
-                  <option>Accident / Lane Clearance Alert</option>
-                  <option>Weather / Dense Fog Visibility Warning</option>
-                  <option>Emergency Route Diversion</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Traffic Congestion &amp; Speed Advisory</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Accident / Lane Clearance Alert</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Weather / Dense Fog Visibility Warning</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Emergency Route Diversion</option>
                 </select>
               </div>
 
               <div style={{ marginBottom: '1.25rem' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#EAF2FF', marginBottom: '6px' }}>
                   Signboard Message
                 </label>
                 <textarea
@@ -149,9 +154,11 @@ export default function Modals({
                   onChange={(e) => setAdvisoryMessage(e.target.value)}
                   style={{
                     width: '100%',
-                    padding: '0.6rem 0.75rem',
+                    padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid rgba(0, 200, 255, 0.25)',
+                    backgroundColor: '#071426',
+                    color: '#EAF2FF',
                     fontSize: '13px',
                     outline: 'none',
                     resize: 'none'
@@ -165,10 +172,11 @@ export default function Modals({
                   type="button"
                   onClick={closeModal}
                   style={{
-                    padding: '0.5rem 1rem',
+                    padding: '0.55rem 1.1rem',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
-                    backgroundColor: '#ffffff',
+                    border: '1px solid rgba(0, 200, 255, 0.2)',
+                    backgroundColor: '#071426',
+                    color: '#9DB0C9',
                     fontSize: '13px',
                     fontWeight: 600,
                     cursor: 'pointer'
@@ -179,17 +187,18 @@ export default function Modals({
                 <button
                   type="submit"
                   style={{
-                    padding: '0.5rem 1.25rem',
+                    padding: '0.55rem 1.35rem',
                     borderRadius: '8px',
                     border: 'none',
-                    backgroundColor: '#003366',
-                    color: '#ffffff',
+                    background: 'linear-gradient(135deg, #168BFF 0%, #00C8FF 100%)',
+                    color: '#050D1B',
                     fontSize: '13px',
-                    fontWeight: 600,
+                    fontWeight: 700,
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '6px'
+                    gap: '6px',
+                    boxShadow: '0 4px 14px rgba(0, 200, 255, 0.35)'
                   }}
                 >
                   <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>send</span>
@@ -209,8 +218,9 @@ export default function Modals({
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  backgroundColor: '#fee2e2',
-                  color: '#dc2626',
+                  backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  color: '#f87171',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
@@ -218,13 +228,13 @@ export default function Modals({
                   <span className="material-symbols-outlined" style={{ fontSize: '24px' }}>warning</span>
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#991b1b' }}>Emergency Signal Override</h3>
-                  <p style={{ fontSize: '12px', color: '#64748b' }}>High-priority manual override for emergency response vehicles</p>
+                  <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#fca5a5', margin: 0 }}>Emergency Signal Override</h3>
+                  <p style={{ fontSize: '12px', color: '#9DB0C9', margin: '3px 0 0 0' }}>High-priority manual override for emergency response vehicles</p>
                 </div>
               </div>
               <button
                 onClick={closeModal}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', padding: '4px' }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9DB0C9', padding: '4px' }}
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
@@ -232,11 +242,11 @@ export default function Modals({
 
             <div style={{
               padding: '0.75rem 1rem',
-              backgroundColor: '#fff1f2',
+              backgroundColor: 'rgba(239, 68, 68, 0.1)',
               borderRadius: '8px',
-              border: '1px solid #fecdd3',
+              border: '1px solid rgba(239, 68, 68, 0.3)',
               fontSize: '12px',
-              color: '#9f1239',
+              color: '#fca5a5',
               marginBottom: '1rem',
               display: 'flex',
               gap: '8px'
@@ -249,7 +259,7 @@ export default function Modals({
 
             <form onSubmit={handleEmergencyOverride}>
               <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#EAF2FF', marginBottom: '6px' }}>
                   Target Green Corridor
                 </label>
                 <select
@@ -257,22 +267,24 @@ export default function Modals({
                   onChange={(e) => setOverrideCorridor(e.target.value)}
                   style={{
                     width: '100%',
-                    padding: '0.6rem 0.75rem',
+                    padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid rgba(0, 200, 255, 0.25)',
+                    backgroundColor: '#071426',
+                    color: '#EAF2FF',
                     fontSize: '13px',
                     outline: 'none'
                   }}
                 >
-                  <option>Avinashi Road Express Corridor (CAM_01 to KMCH)</option>
-                  <option>Gandhipuram Central Arterial (CAM_02 to Medical College)</option>
-                  <option>Sathy Road Egress Corridor (CAM_03)</option>
-                  <option>Trichy Road Emergency Transit Route</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Avinashi Road Express Corridor (CAM_01 to KMCH)</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Gandhipuram Central Arterial (CAM_02 to Medical College)</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Sathy Road Egress Corridor (CAM_03)</option>
+                  <option style={{ backgroundColor: '#071426', color: '#EAF2FF' }}>Trichy Road Emergency Transit Route</option>
                 </select>
               </div>
 
               <div style={{ marginBottom: '1.25rem' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#EAF2FF', marginBottom: '6px' }}>
                   Enter Officer Security PIN (4-Digits)
                 </label>
                 <input
@@ -283,9 +295,11 @@ export default function Modals({
                   placeholder="••••"
                   style={{
                     width: '100%',
-                    padding: '0.6rem 0.75rem',
+                    padding: '0.65rem 0.85rem',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid rgba(0, 200, 255, 0.25)',
+                    backgroundColor: '#071426',
+                    color: '#EAF2FF',
                     fontSize: '16px',
                     letterSpacing: '0.25em',
                     outline: 'none'
@@ -293,7 +307,7 @@ export default function Modals({
                   required
                 />
                 {overrideError && (
-                  <div style={{ color: '#dc2626', fontSize: '11px', marginTop: '4px' }}>{overrideError}</div>
+                  <div style={{ color: '#f87171', fontSize: '11px', marginTop: '4px' }}>{overrideError}</div>
                 )}
               </div>
 
@@ -302,10 +316,11 @@ export default function Modals({
                   type="button"
                   onClick={closeModal}
                   style={{
-                    padding: '0.5rem 1rem',
+                    padding: '0.55rem 1.1rem',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
-                    backgroundColor: '#ffffff',
+                    border: '1px solid rgba(0, 200, 255, 0.2)',
+                    backgroundColor: '#071426',
+                    color: '#9DB0C9',
                     fontSize: '13px',
                     fontWeight: 600,
                     cursor: 'pointer'
@@ -316,17 +331,18 @@ export default function Modals({
                 <button
                   type="submit"
                   style={{
-                    padding: '0.5rem 1.25rem',
+                    padding: '0.55rem 1.35rem',
                     borderRadius: '8px',
                     border: 'none',
-                    backgroundColor: '#dc2626',
+                    backgroundColor: '#ef4444',
                     color: '#ffffff',
                     fontSize: '13px',
-                    fontWeight: 600,
+                    fontWeight: 700,
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '6px'
+                    gap: '6px',
+                    boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)'
                   }}
                 >
                   <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>bolt</span>
@@ -346,8 +362,9 @@ export default function Modals({
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  backgroundColor: '#e0f2fe',
-                  color: '#0284c7',
+                  backgroundColor: 'rgba(0, 200, 255, 0.15)',
+                  border: '1px solid rgba(0, 200, 255, 0.3)',
+                  color: '#00C8FF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
@@ -355,41 +372,41 @@ export default function Modals({
                   <span className="material-symbols-outlined" style={{ fontSize: '24px' }}>description</span>
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#001e40' }}>SIH 2026 Compliance Audit</h3>
-                  <p style={{ fontSize: '12px', color: '#64748b' }}>Generate certified government mobility telemetry audit</p>
+                  <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#EAF2FF', margin: 0 }}>SIH 2026 Compliance Audit</h3>
+                  <p style={{ fontSize: '12px', color: '#9DB0C9', margin: '3px 0 0 0' }}>Generate certified government mobility telemetry audit</p>
                 </div>
               </div>
               <button
                 onClick={closeModal}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', padding: '4px' }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9DB0C9', padding: '4px' }}
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
 
             <div style={{
-              backgroundColor: '#f8fafc',
-              border: '1px solid #e2e8f0',
+              backgroundColor: '#071426',
+              border: '1px solid rgba(0, 200, 255, 0.2)',
               borderRadius: '8px',
               padding: '1rem',
               marginBottom: '1.25rem',
               fontSize: '12px'
             }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <span style={{ color: '#64748b' }}>Audit Reference:</span>
-                <span style={{ fontWeight: 600, color: '#003366', fontFamily: 'var(--font-mono)' }}>SIH-2026-AUDIT-992</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ color: '#9DB0C9' }}>Audit Reference:</span>
+                <span style={{ fontWeight: 600, color: '#00C8FF', fontFamily: 'var(--font-mono)' }}>SIH-2026-AUDIT-992</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <span style={{ color: '#64748b' }}>Telemetry Node:</span>
-                <span style={{ fontWeight: 600, color: '#003366' }}>Coimbatore Central Cluster #01</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ color: '#9DB0C9' }}>Telemetry Node:</span>
+                <span style={{ fontWeight: 600, color: '#EAF2FF' }}>Coimbatore Central Cluster #01</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <span style={{ color: '#64748b' }}>ANPR Precision Score:</span>
-                <span style={{ fontWeight: 700, color: '#16a34a' }}>99.2% (ISO/IEC 27001)</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ color: '#9DB0C9' }}>ANPR Precision Score:</span>
+                <span style={{ fontWeight: 700, color: '#4ade80' }}>99.2% (ISO/IEC 27001)</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#64748b' }}>Digital Signature:</span>
-                <span style={{ fontWeight: 600, color: '#0284c7' }}>NIC-SHA256 Certified</span>
+                <span style={{ color: '#9DB0C9' }}>Digital Signature:</span>
+                <span style={{ fontWeight: 600, color: '#168BFF' }}>NIC-SHA256 Certified</span>
               </div>
             </div>
 
@@ -398,10 +415,11 @@ export default function Modals({
                 type="button"
                 onClick={closeModal}
                 style={{
-                  padding: '0.5rem 1rem',
+                  padding: '0.55rem 1.1rem',
                   borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
-                  backgroundColor: '#ffffff',
+                  border: '1px solid rgba(0, 200, 255, 0.2)',
+                  backgroundColor: '#071426',
+                  color: '#9DB0C9',
                   fontSize: '13px',
                   fontWeight: 600,
                   cursor: 'pointer'
@@ -416,17 +434,18 @@ export default function Modals({
                   closeModal();
                 }}
                 style={{
-                  padding: '0.5rem 1.25rem',
+                  padding: '0.55rem 1.35rem',
                   borderRadius: '8px',
                   border: 'none',
-                  backgroundColor: '#0284c7',
-                  color: '#ffffff',
+                  background: 'linear-gradient(135deg, #168BFF 0%, #00C8FF 100%)',
+                  color: '#050D1B',
                   fontSize: '13px',
-                  fontWeight: 600,
+                  fontWeight: 700,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px'
+                  gap: '6px',
+                  boxShadow: '0 4px 14px rgba(0, 200, 255, 0.35)'
                 }}
               >
                 <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>download</span>

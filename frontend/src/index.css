@@ -15,9 +15,11 @@
   body {
     overscroll-behavior: none;
     font-family: 'Public Sans', 'Noto Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #071c36;
-    background-color: #f4f7fb;
-    background-image: url('/bg.jpg');
+    color: #EAF2FF;
+    background-color: #071426;
+    background-image: 
+      radial-gradient(circle at 50% 0%, rgba(22, 139, 255, 0.08) 0%, transparent 60%),
+      radial-gradient(circle at 85% 30%, rgba(0, 200, 255, 0.05) 0%, transparent 50%);
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
@@ -29,53 +31,66 @@
 }
 
 :root {
-  --primary: #001e40;
-  --primary-container: #003366;
-  --primary-light: #0057b8;
+  --netra-bg-main: #071426;
+  --netra-bg-sidebar: #050D1B;
+  --netra-bg-card: #0D1B2D;
+  --netra-bg-card-subtle: #091629;
+  --netra-primary-blue: #168BFF;
+  --netra-cyan-accent: #00C8FF;
+  --netra-text-primary: #EAF2FF;
+  --netra-text-secondary: #9DB0C9;
+  --netra-text-muted: #64748b;
+  --netra-border: rgba(0, 200, 255, 0.15);
+  --netra-border-strong: rgba(22, 139, 255, 0.35);
+  --netra-border-subtle: rgba(255, 255, 255, 0.08);
+
+  --primary: #168BFF;
+  --primary-container: #168BFF;
+  --primary-light: #00C8FF;
   --on-primary: #ffffff;
-  --on-primary-container: #90b4e8;
+  --on-primary-container: #EAF2FF;
   
-  --gov-blue: #003366;
-  --gov-navy: #001e40;
-  --gov-sky: #00677d;
+  --gov-blue: #168BFF;
+  --gov-navy: #050D1B;
+  --gov-sky: #00C8FF;
   
-  --secondary: #00677d;
-  --secondary-container: #e0f7fe;
-  --on-secondary-container: #005c70;
-  --secondary-fixed: #b3ebff;
+  --secondary: #00C8FF;
+  --secondary-container: #0D1B2D;
+  --on-secondary-container: #EAF2FF;
+  --secondary-fixed: #00C8FF;
   
   --tertiary: #138808;
-  --tertiary-container: #e8f5e9;
-  --on-tertiary-container: #0d6e03;
+  --tertiary-container: rgba(19, 136, 8, 0.2);
+  --on-tertiary-container: #6ee7b7;
   
   --saffron: #ff7a1a;
   --saffron-light: #ff9933;
-  --saffron-container: #fff4ea;
+  --saffron-container: rgba(255, 122, 26, 0.2);
   
-  --error: #ba1a1a;
-  --error-container: #ffdad6;
-  --on-error-container: #93000a;
+  --error: #ef4444;
+  --error-container: rgba(239, 68, 68, 0.2);
+  --on-error-container: #fca5a5;
   
-  --surface: #f4f7fb;
-  --surface-bright: #ffffff;
-  --surface-dim: #c8dbfe;
-  --surface-container-lowest: #ffffff;
-  --surface-container-low: #f0f4f9;
-  --surface-container: #e7eeff;
-  --surface-container-high: #dee8ff;
-  --surface-container-highest: #d6e3ff;
+  --surface: #071426;
+  --surface-bright: #0D1B2D;
+  --surface-dim: #050D1B;
+  --surface-container-lowest: #050D1B;
+  --surface-container-low: #071426;
+  --surface-container: #0D1B2D;
+  --surface-container-high: #091629;
+  --surface-container-highest: #12243d;
   
-  --outline: #737780;
-  --outline-variant: #d0dbe7;
+  --outline: rgba(0, 200, 255, 0.25);
+  --outline-variant: rgba(0, 200, 255, 0.15);
   
-  --on-surface: #071c36;
-  --on-surface-variant: #43474f;
+  --on-surface: #EAF2FF;
+  --on-surface-variant: #9DB0C9;
   
   --font-heading: 'Public Sans', 'Inter', sans-serif;
   --font-body: 'Noto Sans', 'Public Sans', sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
 
-  --gov-border: 1px solid #d0dbe7;
+  --gov-border: 1px solid rgba(0, 200, 255, 0.15);
   --gov-card-radius: 8px;
   --gov-btn-radius: 6px;
 }
@@ -133,8 +148,10 @@
 
 /* Government Tech Network Background */
 .gov-portal-bg {
-  background-color: #f4f7fb;
-  background-image: url('/bg.jpg');
+  background-color: #071426;
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(22, 139, 255, 0.08) 0%, transparent 60%),
+    radial-gradient(circle at 85% 30%, rgba(0, 200, 255, 0.05) 0%, transparent 50%);
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -240,20 +257,20 @@
 
 /* High Contrast Mode */
 [data-contrast="high"] {
-  --primary: #000000;
-  --primary-container: #000000;
-  --gov-blue: #000000;
-  --on-surface: #000000;
-  --surface: #ffffff;
-  --surface-bright: #ffffff;
-  --outline-variant: #000000;
+  --primary: #00C8FF;
+  --primary-container: #168BFF;
+  --gov-blue: #00C8FF;
+  --on-surface: #ffffff;
+  --surface: #000000;
+  --surface-bright: #050D1B;
+  --outline-variant: #00C8FF;
   filter: contrast(1.15);
 }
 
 [data-contrast="high"] body,
 [data-contrast="high"] .gov-portal-bg {
   background-image: none !important;
-  background-color: #ffffff !important;
+  background-color: #000000 !important;
 }
 
 /* Font scale classes */
@@ -267,14 +284,14 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #050D1B;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgba(0, 200, 255, 0.25);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(0, 200, 255, 0.45);
 }
 
 /* Leaflet GIS Custom Styles for NETRA */

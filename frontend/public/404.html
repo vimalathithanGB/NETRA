@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content="0; url=/" />
+    <title>Redirecting to NETRA Portal...</title>
+    <script>
+      // Single Page App redirect for static hosts
+      sessionStorage.setItem('netra_spa_redirect', window.location.pathname);
+      window.location.replace('/');
+    </script>
+  </head>
+  <body style="background-color: #030712; color: #38bdf8; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0;">
+    <p>Redirecting to NETRA Traffic Intelligence Portal...</p>
+  </body>
+</html>

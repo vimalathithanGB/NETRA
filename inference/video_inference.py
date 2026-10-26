@@ -24,7 +24,7 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, Optional, Any, List
 
 import cv2
 import torch
@@ -196,7 +196,7 @@ def run_video_inference(
     output_filename = f"{input_path.stem}_annotated.mp4"
     output_filepath = out_dir / output_filename
 
-    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+    fourcc = cv2.VideoWriter_fourcc(*"mp4v")  # type: ignore[attr-defined]
     writer = cv2.VideoWriter(
         str(output_filepath),
         fourcc,
@@ -224,7 +224,7 @@ def run_video_inference(
             frame_start = time.perf_counter()
 
             # Run inference on single frame
-            results = model.predict(
+            results: Any = model.predict(
                 source=frame,
                 conf=conf_thresh,
                 classes=filter_classes,
@@ -233,12 +233,13 @@ def run_video_inference(
             )
             frame_inference_time = time.perf_counter() - frame_start
 
-            result = results[0]
-            num_dets = len(result.boxes) if result.boxes is not None else 0
+            result_list: List[Any] = list(results)
+            result: Any = result_list[0] if len(result_list) > 0 else None
+            num_dets = len(result.boxes) if (result is not None and result.boxes is not None) else 0
             total_detections_sum += num_dets
 
             # Render annotations onto frame
-            annotated_frame = result.plot()
+            annotated_frame = result.plot() if result is not None else frame
             writer.write(annotated_frame)
 
             # Calculate rolling performance

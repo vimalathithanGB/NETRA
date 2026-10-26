@@ -12,8 +12,10 @@ import CamerasPage from './pages/CamerasPage';
 import AnprPage from './pages/AnprPage';
 import TrackingPage from './pages/TrackingPage';
 import LiveVideoTestingPage from './pages/LiveVideoTestingPage';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 const VALID_ROUTES = [
+  '/intro',
   '/login',
   '/dashboard',
   '/cameras',
@@ -67,15 +69,13 @@ export default function App() {
   // Determine if this load is a browser refresh (F5/Ctrl+R) or a new website visit
   const isRefresh = checkIsPageRefresh();
 
-  // Retrieve persisted officer session if available
+  // Retrieve persisted officer session if available or return null for login requirement
   const getInitialOfficer = () => {
     try {
-      // On browser refresh, preserve current active officer session
-      if (isRefresh) {
-        const stored = sessionStorage.getItem('netra_officer_session');
-        return stored ? JSON.parse(stored) : null;
+      const stored = sessionStorage.getItem('netra_officer_session') || localStorage.getItem('netra_remember_officer');
+      if (stored) {
+        return JSON.parse(stored);
       }
-      // On a new visit, start clean: user begins at Screen 1 -> Screen 2 (Login)
       return null;
     } catch {
       return null;
@@ -85,34 +85,33 @@ export default function App() {
   const initialOfficer = getInitialOfficer();
   const [currentOfficer, setCurrentOfficer] = useState(initialOfficer);
 
-  // Screen 1: Animated Intro
-  // - Starts on any NEW visit (isRefresh is false)
-  // - Does NOT replay on browser refresh (isRefresh is true)
-  // - Does NOT replay during internal SPA navigation or logout
+  // Intro Screen state - show on explicit /intro route or first fresh visit
   const [showIntro, setShowIntro] = useState(() => {
-    return !isRefresh;
+    try {
+      const path = window.location.pathname;
+      if (path === '/intro') return true;
+      const seen = sessionStorage.getItem('netra_intro_shown');
+      return !isRefresh && !seen;
+    } catch {
+      return false;
+    }
   });
 
   // Determine initial route
   const getInitialRoute = () => {
     const path = window.location.pathname;
 
-    // Check if coming from SPA 404 redirect on hosting platform
     const spaRedirect = sessionStorage.getItem('netra_spa_redirect');
-    if (spaRedirect) {
+    if (spaRedirect && VALID_ROUTES.includes(spaRedirect)) {
       sessionStorage.removeItem('netra_spa_redirect');
-      if (VALID_ROUTES.includes(spaRedirect) && initialOfficer) {
-        return spaRedirect;
-      }
+      return spaRedirect;
     }
 
-    // On browser refresh with active session, preserve valid current route
-    if (isRefresh && initialOfficer) {
-      return VALID_ROUTES.includes(path) && path !== '/login' ? path : '/dashboard';
+    if (VALID_ROUTES.includes(path)) {
+      return path;
     }
 
-    // Default to /login
-    return '/login';
+    return initialOfficer ? '/dashboard' : '/login';
   };
 
   const [currentRoute, setCurrentRoute] = useState(getInitialRoute());
@@ -143,9 +142,9 @@ export default function App() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, []);
 
-  // Protect routes: Redirect unauthenticated requests to /login
+  // Protect routes: Redirect unauthenticated requests to /login (allow /intro for previewing animation)
   useEffect(() => {
-    if (!currentOfficer && currentRoute !== '/login') {
+    if (!currentOfficer && currentRoute !== '/login' && currentRoute !== '/intro') {
       navigate('/login');
     }
   }, [currentOfficer, currentRoute]);
@@ -255,7 +254,15 @@ export default function App() {
       {/* SCREEN 1: ANIMATED PROJECT INTRO (NEW VISITS ONLY) */}
       {/* ================================================== */}
       {showIntro && (
-        <IntroScreen onComplete={() => setShowIntro(false)} />
+        <IntroScreen onComplete={() => {
+          try {
+            sessionStorage.setItem('netra_intro_shown', 'true');
+          } catch (e) {}
+          setShowIntro(false);
+          if (currentRoute === '/intro') {
+            navigate(currentOfficer ? '/dashboard' : '/login');
+          }
+        }} />
       )}
 
       {/* ================================================== */}
@@ -280,6 +287,7 @@ export default function App() {
             setRoute={navigate}
             currentOfficer={currentOfficer}
             onLogout={handleLogout}
+            onReplayIntro={() => setShowIntro(true)}
           />
 
           {/* Right Main Area — Dedicated vertical scrolling container */}
@@ -303,6 +311,7 @@ export default function App() {
               setHighContrast={setHighContrast}
               currentOfficer={currentOfficer}
               onLogout={handleLogout}
+              onReplayIntro={() => setShowIntro(true)}
             />
 
             {/* Main Content Area rendering ONLY the approved modules */}
@@ -317,11 +326,13 @@ export default function App() {
               }}
             >
               {(currentRoute === '/dashboard' || currentRoute === '/') && (
-                <DashboardPage
-                  onOpenModal={setActiveModal}
-                  onAddNotification={showNotification}
-                  setRoute={navigate}
-                />
+                <ErrorBoundary>
+                  <DashboardPage
+                    onOpenModal={setActiveModal}
+                    onAddNotification={showNotification}
+                    setRoute={navigate}
+                  />
+                </ErrorBoundary>
               )}
 
               {currentRoute === '/cameras' && (
@@ -333,7 +344,9 @@ export default function App() {
               )}
 
               {currentRoute === '/tracking' && (
-                <TrackingPage />
+                <ErrorBoundary>
+                  <TrackingPage />
+                </ErrorBoundary>
               )}
 
               {(currentRoute === '/video-testing' || currentRoute === '/live-video-testing') && (

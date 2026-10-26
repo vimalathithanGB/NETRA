@@ -287,7 +287,7 @@ class TrafficAnalyticsEngine:
         max_sec = max((o["sec_offset"] for o in flat_obs), default=0.0)
 
         # Partition into bucket windows of size self.time_bucket_seconds
-        num_buckets = max(1, int(math.ceil((max_sec + 0.001) / self.time_bucket_seconds)))
+        num_buckets = max(1, math.ceil((max_sec + 0.001) / self.time_bucket_seconds))
         buckets: List[TimeSeriesBucket] = []
 
         for b_idx in range(num_buckets):

@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function Sidebar({ currentRoute, setRoute, currentOfficer, onLogout }) {
+export default function Sidebar({ currentRoute, setRoute, currentOfficer, onLogout, onReplayIntro }) {
   const menuItems = [
     { path: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
     { path: '/cameras', label: 'Live Cameras', icon: 'videocam' },
@@ -239,6 +239,40 @@ export default function Sidebar({ currentRoute, setRoute, currentOfficer, onLogo
             boxShadow: '0 0 8px #00C8FF'
           }} className="animate-pulse-subtle" title="Officer Session Active" />
         </div>
+
+        {onReplayIntro && (
+          <button
+            onClick={onReplayIntro}
+            style={{
+              width: '100%',
+              padding: '0.45rem',
+              backgroundColor: 'rgba(0, 200, 255, 0.08)',
+              color: '#00C8FF',
+              border: '1px solid rgba(0, 200, 255, 0.25)',
+              borderRadius: '6px',
+              fontSize: '11px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+              marginBottom: '8px',
+              transition: 'all 0.15s ease'
+            }}
+            onMouseOver={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(0, 200, 255, 0.18)';
+              e.currentTarget.style.borderColor = '#00C8FF';
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.backgroundColor = 'rgba(0, 200, 255, 0.08)';
+              e.currentTarget.style.borderColor = 'rgba(0, 200, 255, 0.25)';
+            }}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>play_circle</span>
+            <span>Intro Animation</span>
+          </button>
+        )}
 
         <button
           onClick={onLogout}

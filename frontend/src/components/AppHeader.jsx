@@ -8,7 +8,8 @@ export default function AppHeader({
   highContrast,
   setHighContrast,
   currentOfficer,
-  onLogout
+  onLogout,
+  onReplayIntro
 }) {
   const [currentTime, setCurrentTime] = useState('');
 
@@ -143,6 +144,33 @@ export default function AppHeader({
             <span style={{ width: '5px', height: '5px', borderRadius: '9999px', backgroundColor: '#00C8FF' }} className="animate-pulse-subtle" />
             <span>SIH 2026</span>
           </div>
+
+          {/* Replay Intro Animation Button */}
+          {onReplayIntro && (
+            <button
+              onClick={onReplayIntro}
+              title="Replay NETRA Intro Animation"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '2px 8px',
+                backgroundColor: 'rgba(0, 200, 255, 0.1)',
+                border: '1px solid rgba(0, 200, 255, 0.3)',
+                color: '#00C8FF',
+                borderRadius: '4px',
+                fontSize: '10.5px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                transition: 'all 0.15s ease'
+              }}
+              onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'rgba(0, 200, 255, 0.25)'; }}
+              onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'rgba(0, 200, 255, 0.1)'; }}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '13px' }}>play_circle</span>
+              <span>Replay Intro</span>
+            </button>
+          )}
 
           <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>|</span>
 

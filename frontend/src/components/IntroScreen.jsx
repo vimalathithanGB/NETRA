@@ -1,49 +1,38 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import './IntroScreen.css';
 
 /**
  * Screen 1: Animated NETRA Introduction
- * 
- * Cinematic 3.8s intro sequence:
- * 1. Dark city backdrop with moving vehicle light trails & cyan glow.
- * 2. High-tech revelation of "NETRA" with glow & scale.
- * 3. Expansion of full name: "Networked Engine for Traffic Recognition & Analytics".
- * 4. Automatic smooth transition to Screen 2 (Login/Sign Up).
- * 
- * Session-aware: Remembers session so it only plays on fresh application entry.
- * Respects user's reduced-motion preference.
  */
 export default function IntroScreen({ onComplete }) {
   const [fadingOut, setFadingOut] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
-    // Check if user prefers reduced motion
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
-      onComplete();
+      onCompleteRef.current?.();
       return;
     }
 
-    // Begin fade out after 3.8 seconds, complete by 4.2 seconds
     const fadeTimer = setTimeout(() => {
       setFadingOut(true);
-    }, 3800);
+    }, 2500);
 
     const endTimer = setTimeout(() => {
-      onComplete();
-    }, 4200);
+      onCompleteRef.current?.();
+    }, 2900);
 
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(endTimer);
     };
-  }, [onComplete]);
+  }, []);
 
   const handleSkip = () => {
     setFadingOut(true);
-    setTimeout(() => {
-      onComplete();
-    }, 200);
+    onCompleteRef.current?.();
   };
 
   return (

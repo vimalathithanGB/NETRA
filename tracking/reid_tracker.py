@@ -79,7 +79,7 @@ def get_track_color(track_id: int):
     """
     golden_ratio = 0.618033988749895
     h = int(((track_id * golden_ratio) % 1.0) * 180)
-    hsv_pixel = np.uint8([[[h, 200, 230]]])
+    hsv_pixel = np.array([[[h, 200, 230]]], dtype=np.uint8)
     bgr_pixel = cv2.cvtColor(hsv_pixel, cv2.COLOR_HSV2BGR)[0][0]
     return int(bgr_pixel[0]), int(bgr_pixel[1]), int(bgr_pixel[2])
 
@@ -263,7 +263,7 @@ def run_reid_tracking(
         raise FileNotFoundError(f"Input video source missing at: {src_file}")
 
     # 4. Resolve Device
-    dev_str = str(device).strip()
+    dev_str = device.strip()
     if dev_str.isdigit():
         reid_device = f"cuda:{dev_str}" if torch.cuda.is_available() else "cpu"
     elif dev_str == "cuda":
@@ -303,7 +303,7 @@ def run_reid_tracking(
     # 6. Initialize Output Video Writer
     out_file = Path(output_path).resolve()
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+    fourcc = cv2.VideoWriter_fourcc(*"mp4v")  # type: ignore[attr-defined]
     writer = cv2.VideoWriter(str(out_file), fourcc, video_fps, (width, height))
     if not writer.isOpened():
         cap.release()
@@ -374,11 +374,11 @@ def run_reid_tracking(
             boxes = results[0].boxes
 
             if boxes is not None and len(boxes) > 0:
-                xyxy = boxes.xyxy.cpu().numpy()
-                confs = boxes.conf.cpu().numpy()
-                classes = boxes.cls.cpu().numpy().astype(int)
+                xyxy = boxes.xyxy.cpu().numpy()  # type: ignore[union-attr]
+                confs = boxes.conf.cpu().numpy()  # type: ignore[union-attr]
+                classes = boxes.cls.cpu().numpy().astype(int)  # type: ignore[union-attr]
                 has_ids = boxes.id is not None
-                track_ids = boxes.id.int().cpu().tolist() if has_ids else [-1] * len(boxes)
+                track_ids = boxes.id.int().cpu().tolist() if has_ids else [-1] * len(boxes)  # type: ignore[union-attr]
 
                 for box_idx in range(len(boxes)):
                     total_detections += 1

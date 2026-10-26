@@ -245,13 +245,13 @@ class VehicleReIDExtractor:
         if device is None:
             self.device_str = "cuda" if torch.cuda.is_available() else "cpu"
         else:
-            self.device_str = str(device)
+            self.device_str = device
             if self.device_str.startswith("cuda") and not torch.cuda.is_available():
                 print(f"[WARN] CUDA requested ('{self.device_str}') but CUDA is unavailable. Falling back to CPU.")
                 self.device_str = "cpu"
 
         self.device = torch.device(self.device_str)
-        self.use_fp16 = bool(fp16 and self.device.type == "cuda")
+        self.use_fp16 = fp16 and self.device.type == "cuda"
 
         # Load PyTorch model
         try:

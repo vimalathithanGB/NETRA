@@ -14,13 +14,13 @@ SEED_TRAJECTORIES = [
         global_vehicle_id="GV-TN-38-AB1234",
         vehicle_class="Car",
         plate_text="TN38AB1234",
-        camera_sequence=["CAM-001", "CAM-004", "CAM-007", "CAM-012"],
+        camera_sequence=["CAM_01", "CAM-004", "CAM-007", "CAM-012"],
         total_distance_meters=14800.0,
         total_travel_time_seconds=720.0,
         average_speed_kmh=52.4,  # Simulation artifact
         segments=[
             TrajectorySegmentInput(
-                from_camera="CAM-001",
+                from_camera="CAM_01",
                 to_camera="CAM-004",
                 from_timestamp="14:32:10",
                 to_timestamp="14:36:42",
@@ -70,7 +70,7 @@ SEED_TRAJECTORIES = [
         global_vehicle_id="GV-DL-04-C8891",
         vehicle_class="Commercial SUV",
         plate_text="DL 04 C 8891",
-        camera_sequence=["CAM-005", "CAM-003", "CAM-004", "CAM-001"],
+        camera_sequence=["CAM-005", "CAM-003", "CAM-004", "CAM_01"],
         total_distance_meters=18200.0,
         total_travel_time_seconds=1448.0,
         average_speed_kmh=58.2,
@@ -107,7 +107,7 @@ SEED_TRAJECTORIES = [
             ),
             TrajectorySegmentInput(
                 from_camera="CAM-004",
-                to_camera="CAM-001",
+                to_camera="CAM_01",
                 from_timestamp="14:15:30",
                 to_timestamp="14:22:08",
                 distance_meters=5000.0,

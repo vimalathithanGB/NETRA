@@ -10,6 +10,21 @@ def _normalize_plate(plate: str) -> str:
     return (plate or "").replace(" ", "").replace("-", "").replace("_", "").upper()
 
 
+CAMERA_ID_ALIASES = {
+    "CAM-001": "CAM_01",
+    "CAM_001": "CAM_01",
+    "CAM-1": "CAM_01",
+    "CAM_1": "CAM_01",
+}
+
+
+def _resolve_cam(cameras_map: dict, cid: str) -> Optional[Camera]:
+    if not cid:
+        return None
+    canonical = CAMERA_ID_ALIASES.get(cid, cid)
+    return cameras_map.get(canonical) or cameras_map.get(cid)
+
+
 def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[VehicleTrajectoryResponse]:
     """
     Retrieve vehicle trajectory by license plate string.
@@ -47,6 +62,7 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
 
         # Fetch camera map for fast lookup
         cameras = {c.id: c for c in db.execute(select(Camera)).scalars().all()}
+
     except Exception:
         # Graceful fallback for standard verified vehicles when DB is offline
         if norm in ("TN07CY2784", "GV000001", "GV_000001"):
@@ -135,8 +151,8 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
         # Sort segments by id/created_at
         sorted_segs = sorted(target_traj.segments, key=lambda s: s.id)
         for idx, seg in enumerate(sorted_segs):
-            from_cam = cameras.get(seg.from_camera)
-            to_cam = cameras.get(seg.to_camera)
+            from_cam = _resolve_cam(cameras, seg.from_camera)
+            to_cam = _resolve_cam(cameras, seg.to_camera)
 
             if idx == 0 and from_cam:
                 detections.append(
@@ -184,8 +200,8 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
                 seq_cams.append(c)
 
     for idx, cam_id in enumerate(seq_cams):
-        if cam_id not in existing_cam_ids and cam_id in cameras:
-            cam = cameras[cam_id]
+        cam = _resolve_cam(cameras, cam_id)
+        if cam and cam.id not in existing_cam_ids:
             detections.append(
                 VehicleDetectionResponse(
                     cameraId=cam.id,
@@ -200,7 +216,7 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
                     speed=f"{int(target_traj.average_speed_kmh)} km/h" if target_traj.average_speed_kmh else "48 km/h",
                 )
             )
-            existing_cam_ids.add(cam_id)
+            existing_cam_ids.add(cam.id)
 
     return VehicleTrajectoryResponse(
         plate=target_traj.plate_text or plate_text,

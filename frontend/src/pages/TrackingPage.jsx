@@ -34,8 +34,8 @@ export default function TrackingPage() {
   const [lastCheckTime, setLastCheckTime] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
 
-  // Quick preset query chips (empty in clean basemap phase)
-  const quickTargets = [];
+  // Quick preset query chips
+  const quickTargets = ['TN07CY2784', 'TN38AB1234', 'TN34L0981', 'GV_000001', 'GV_000032'];
 
   const pollTimerRef = useRef(null);
 
@@ -51,6 +51,11 @@ export default function TrackingPage() {
       setCamerasLoading(false);
     }
   }, []);
+
+  // Auto-fetch camera network on component mount
+  useEffect(() => {
+    loadCameraNetwork();
+  }, [loadCameraNetwork]);
 
   // Camera network health metrics
   const cameraMetrics = useMemo(() => {

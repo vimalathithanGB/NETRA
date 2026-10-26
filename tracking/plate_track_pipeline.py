@@ -50,6 +50,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from ocr.license_plate_ocr import LicensePlateOCR
+from tracking.plate_vehicle_associator import PlateVehicleAssociator
 
 # Configure module logger
 logger = logging.getLogger("NETRA.VideoPipeline")
@@ -110,10 +111,10 @@ class VehicleTrackState:
     """Maintains local vehicle track lifecycle, OCR observation history, and temporal voting."""
 
     def __init__(self, track_id: int, vehicle_class: str, first_seen_frame: int):
-        self.track_id: int = int(track_id)
-        self.vehicle_class: str = str(vehicle_class)
-        self.first_seen_frame: int = int(first_seen_frame)
-        self.last_seen_frame: int = int(first_seen_frame)
+        self.track_id: int = track_id
+        self.vehicle_class: str = vehicle_class
+        self.first_seen_frame: int = first_seen_frame
+        self.last_seen_frame: int = first_seen_frame
         self.last_bbox: Tuple[int, int, int, int] = (0, 0, 0, 0)
         self.last_plate_bbox: Optional[Tuple[int, int, int, int]] = None
         self.last_ocr_frame: int = -999
@@ -262,11 +263,11 @@ class PlateTrackPipeline:
         self.vehicle_conf = float(vehicle_conf)
         self.plate_conf = float(plate_conf)
         self.ocr_conf = float(ocr_conf)
-        self.ocr_interval = int(ocr_interval)
-        self.min_valid_observations = int(min_valid_observations)
+        self.ocr_interval = ocr_interval
+        self.min_valid_observations = min_valid_observations
         self.min_stability_score = float(min_stability_score)
-        self.imgsz_vehicle = int(imgsz_vehicle)
-        self.imgsz_plate = int(imgsz_plate)
+        self.imgsz_vehicle = imgsz_vehicle
+        self.imgsz_plate = imgsz_plate
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -327,47 +328,10 @@ class PlateTrackPipeline:
         vehicles: List[Dict[str, Any]],
     ) -> List[Tuple[Dict[str, Any], Optional[int]]]:
         """
-        Geometrically associates detected license plates with active vehicle tracks.
-
-        Method:
-        1. Calculates the geometric center (cx, cy) of the plate bounding box.
-        2. Determines which active vehicle bounding boxes contain (cx, cy).
-        3. If exactly one vehicle contains the center:
-             Associate plate with that vehicle's track ID.
-        4. If multiple vehicles contain the center:
-             Choose the vehicle having the highest IoU with the plate bounding box.
-        5. If no vehicle contains the center:
-             associated_track_id = None.
+        Geometrically and temporally associates detected license plates with active vehicle tracks
+        via PlateVehicleAssociator.
         """
-        associations: List[Tuple[Dict[str, Any], Optional[int]]] = []
-
-        for plate in plates:
-            px1, py1, px2, py2 = plate["bbox"]
-            pcx = (px1 + px2) / 2.0
-            pcy = (py1 + py2) / 2.0
-
-            # Find vehicles whose bounding box contains the plate center
-            candidate_vehicles = []
-            for veh in vehicles:
-                vx1, vy1, vx2, vy2 = veh["bbox"]
-                if vx1 <= pcx <= vx2 and vy1 <= pcy <= vy2:
-                    candidate_vehicles.append(veh)
-
-            if len(candidate_vehicles) == 1:
-                associated_id = candidate_vehicles[0]["track_id"]
-            elif len(candidate_vehicles) > 1:
-                # Disambiguate overlapping vehicle boxes using maximum IoU
-                best_veh = max(
-                    candidate_vehicles,
-                    key=lambda v: compute_box_iou(plate["bbox"], v["bbox"])
-                )
-                associated_id = best_veh["track_id"]
-            else:
-                associated_id = None
-
-            associations.append((plate, associated_id))
-
-        return associations
+        return PlateVehicleAssociator.associate_static(plates, vehicles)
 
     def draw_annotations(
         self,
@@ -544,7 +508,7 @@ class PlateTrackPipeline:
         logger.info(f"Output Telemetry: {out_json}")
 
         # Initialize VideoWriter
-        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        fourcc = cv2.VideoWriter_fourcc(*"mp4v")  # type: ignore[attr-defined]
         writer = cv2.VideoWriter(str(out_video), fourcc, video_fps, (width, height))
         if not writer.isOpened():
             cap.release()
@@ -569,7 +533,7 @@ class PlateTrackPipeline:
                 # 1. Vehicle Detection & ByteTrack
                 # -------------------------------------------------------------
                 t_det_start = time.perf_counter()
-                track_results = self.vehicle_model.track(
+                track_results: Any = self.vehicle_model.track(
                     source=frame,
                     persist=True,
                     tracker=self.tracker_arg,
@@ -582,7 +546,7 @@ class PlateTrackPipeline:
                 # -------------------------------------------------------------
                 # 2. License Plate Detection
                 # -------------------------------------------------------------
-                plate_results = self.plate_model.predict(
+                plate_results: Any = self.plate_model.predict(
                     source=frame,
                     conf=self.plate_conf,
                     imgsz=self.imgsz_plate,
@@ -597,11 +561,11 @@ class PlateTrackPipeline:
                 boxes_veh = track_results[0].boxes if len(track_results) > 0 else None
 
                 if boxes_veh is not None and len(boxes_veh) > 0:
-                    xyxy_v = boxes_veh.xyxy.cpu().numpy()
-                    classes_v = boxes_veh.cls.cpu().numpy().astype(int)
-                    confs_v = boxes_veh.conf.cpu().numpy()
+                    xyxy_v = boxes_veh.xyxy.cpu().numpy()  # type: ignore[union-attr]
+                    classes_v = boxes_veh.cls.cpu().numpy().astype(int)  # type: ignore[union-attr]
+                    confs_v = boxes_veh.conf.cpu().numpy()  # type: ignore[union-attr]
                     has_ids = boxes_veh.id is not None
-                    track_ids_v = boxes_veh.id.int().cpu().tolist() if has_ids else [-1] * len(boxes_veh)
+                    track_ids_v = boxes_veh.id.int().cpu().tolist() if has_ids else [-1] * len(boxes_veh)  # type: ignore[union-attr]
 
                     for b_idx in range(len(boxes_veh)):
                         tid = int(track_ids_v[b_idx])
@@ -639,7 +603,8 @@ class PlateTrackPipeline:
 
                 # Parse detected license plates
                 detected_plates: List[Dict[str, Any]] = []
-                boxes_p = plate_results[0].boxes if len(plate_results) > 0 else None
+                plate_list: List[Any] = list(plate_results)
+                boxes_p = plate_list[0].boxes if len(plate_list) > 0 else None
 
                 if boxes_p is not None and len(boxes_p) > 0:
                     xyxy_p = boxes_p.xyxy.cpu().numpy()

@@ -38,6 +38,12 @@ def list_global_vehicles(search: Optional[str] = None, skip: int = 0, limit: int
                     if o.global_vehicle_id:
                         matched_gv_ids.add(o.global_vehicle_id)
 
+            all_gvs = db.execute(select(GlobalVehicle).where(GlobalVehicle.plate_text.isnot(None))).scalars().all()
+            for gv in all_gvs:
+                norm_gv_p = (gv.plate_text or "").replace(" ", "").replace("-", "").replace("_", "").upper()
+                if norm_gv_p and (s_clean in norm_gv_p or norm_gv_p in s_clean):
+                    matched_gv_ids.add(gv.global_vehicle_id)
+
             query = query.where(
                 (GlobalVehicle.global_vehicle_id.ilike(f"%{search.strip()}%")) |
                 (GlobalVehicle.plate_text.ilike(f"%{search.strip()}%")) |
@@ -62,13 +68,15 @@ def list_global_vehicles(search: Optional[str] = None, skip: int = 0, limit: int
             timeline = []
             for idx, o in enumerate(obs_sorted):
                 road = o.camera.road_name if o.camera and o.camera.road_name else (o.camera.location_name if o.camera else None)
-                time_str = o.created_at.strftime("%H:%M:%S") if (o.created_at and hasattr(o.created_at, "strftime")) else "14:30:00"
+                time_str = o.created_at.strftime("%H:%M:%S") if (o.created_at and hasattr(o.created_at, "strftime")) else (f"Frame {o.first_seen_frame}" if o.first_seen_frame is not None else None)
                 status_text = "First Detection" if idx == 0 else ("Last Seen" if idx == len(obs_sorted) - 1 else "Detected")
                 timeline.append({
                     "camera_id": o.camera_id,
                     "camera_name": o.camera.name if o.camera else o.camera_id,
                     "road_name": road or "Corridor Node",
                     "timestamp": time_str,
+                    "first_seen_frame": o.first_seen_frame,
+                    "last_seen_frame": o.last_seen_frame,
                     "status": status_text,
                     "confidence": o.plate_confidence or o.best_ocr_confidence or 0.95
                 })

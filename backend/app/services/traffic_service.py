@@ -234,7 +234,7 @@ def get_recent_plate_captures(db: Session, limit: int = 100) -> List[PlateCaptur
                 id=p.id,
                 plate=p.plate_text,
                 type=p.vehicle_class or "Vehicle",
-                camId=p.last_camera_id or "CAM-001",
+                camId=p.last_camera_id or "CAM_01",
                 timestamp=p.last_seen_timestamp.strftime("%H:%M:%S") if p.last_seen_timestamp else "14:22:00",
                 confidence=f"{p.confidence:.1f}%" if p.confidence else "98.5%",
                 status="Verified" if p.plate_status == "stable" else "Review",

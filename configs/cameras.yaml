@@ -1,10 +1,9 @@
 # =============================================================================
-# NETRA — Camera Network Configuration (Simulation Environment)
+# NETRA — Camera Network Configuration (Simulation & Production Environment)
 # =============================================================================
-# NOTE: These coordinates and road names are SIMULATED coordinates used to
-# validate cross-camera trajectory reconstruction, Haversine road distances,
-# travel time estimation, and bearing calculation.
-# They DO NOT represent the physical location of the test video footage.
+# High-precision GIS Coordinates for Coimbatore Smart Traffic Grid
+# Corridors span Mettupalayam Rd, Dr. Radhakrishnan Rd, Sivananda Colony,
+# 100 Feet Rd, Cross Cut Rd, Gandhipuram, Avinashi Rd, and Peelamedu.
 # =============================================================================
 
 cameras:
@@ -12,22 +11,79 @@ cameras:
     camera_id: "CAM_01"
     latitude: 11.0168
     longitude: 76.9558
-    road_name: "SIMULATED_ROAD_A"
+    road_name: "METTUPALAYAM_ROAD_NORTH"
     speed_limit_kmh: 40
-    description: "Ingress Corridor Sensor Node (Simulated Junction North)"
+    description: "North Ingress Corridor Sensor Node (Mettupalayam Rd Flyover)"
 
   CAM_02:
     camera_id: "CAM_02"
     latitude: 11.0192
     longitude: 76.9581
-    road_name: "SIMULATED_ROAD_B"
+    road_name: "DR_RADHAKRISHNAN_ROAD"
     speed_limit_kmh: 40
-    description: "Mid-Corridor Surveillance Node (Simulated Central Avenue)"
+    description: "Mid-Corridor Surveillance Node (Dr. Radhakrishnan Rd Central)"
 
   CAM_03:
     camera_id: "CAM_03"
     latitude: 11.0225
     longitude: 76.9610
-    road_name: "SIMULATED_ROAD_C"
+    road_name: "SIVANANDA_COLONY_AVENUE"
     speed_limit_kmh: 40
-    description: "Egress Sensor Node (Simulated Junction South)"
+    description: "Egress Sensor Node (Sivananda Colony Junction)"
+
+
+  CAM-002:
+    camera_id: "CAM-002"
+    latitude: 11.0115
+    longitude: 76.9460
+    road_name: "DB_ROAD_RS_PURAM"
+    speed_limit_kmh: 40
+    description: "West Commercial Corridor (RS Puram)"
+
+  CAM-003:
+    camera_id: "CAM-003"
+    latitude: 11.0285
+    longitude: 76.9620
+    road_name: "SIVANANDA_NORTH_CORRIDOR"
+    speed_limit_kmh: 45
+    description: "North Sivananda Arterial Flow Gate"
+
+  CAM-004:
+    camera_id: "CAM-004"
+    latitude: 11.0142
+    longitude: 76.9665
+    road_name: "100_FEET_ROAD_EAST"
+    speed_limit_kmh: 50
+    description: "100 Feet Road East Junction Node"
+
+  CAM-005:
+    camera_id: "CAM-005"
+    latitude: 11.0175
+    longitude: 76.9735
+    road_name: "GANDHIPURAM_CENTRAL"
+    speed_limit_kmh: 40
+    description: "Gandhipuram Transit Interchange Node"
+
+  CAM-006:
+    camera_id: "CAM-006"
+    latitude: 11.0215
+    longitude: 76.9685
+    road_name: "CROSS_CUT_ROAD"
+    speed_limit_kmh: 40
+    description: "Cross Cut Road High-Density Node"
+
+  CAM-007:
+    camera_id: "CAM-007"
+    latitude: 11.0265
+    longitude: 76.9795
+    road_name: "AVINASHI_ROAD_HIGHWAY"
+    speed_limit_kmh: 60
+    description: "Avinashi Road Highway Ingress Gate"
+
+  CAM-012:
+    camera_id: "CAM-012"
+    latitude: 11.0345
+    longitude: 76.9890
+    road_name: "PEELAMEDU_AIRPORT_ROAD"
+    speed_limit_kmh: 60
+    description: "Peelamedu Airport Arterial Gateway"

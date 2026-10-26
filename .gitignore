@@ -96,3 +96,6 @@ dist-ssr/
 # OS Generated Files
 .DS_Store
 Thumbs.db
+
+# Scratch and Temporary Development Files
+scratch/

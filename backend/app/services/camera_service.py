@@ -165,15 +165,15 @@ def create_or_update_camera(db: Session, camera_in: CameraCreate) -> CameraRespo
         cam.name = camera_in.name
         cam.latitude = camera_in.latitude
         cam.longitude = camera_in.longitude
-        cam.location_geom = wkt_geom
-        cam.status = camera_in.status
+        cam.location_geom = wkt_geom  # type: ignore[assignment]
+        cam.status = camera_in.status or "online"
         cam.location_name = loc_name
         cam.road_name = camera_in.road_name
         cam.speed_limit_kmh = camera_in.speed_limit_kmh
-        cam.fps = camera_in.fps
+        cam.fps = camera_in.fps if camera_in.fps is not None else 60
         cam.speed_avg = camera_in.speed_avg
         cam.last_detection = camera_in.last_detection
-        cam.vehicle_count = camera_in.vehicle_count
+        cam.vehicle_count = camera_in.vehicle_count if camera_in.vehicle_count is not None else 0
     else:
         cam = Camera(
             id=camera_in.id,

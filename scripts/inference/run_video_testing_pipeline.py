@@ -163,6 +163,7 @@ def run_pipeline(
             ocr_conf=0.50,
             ocr_interval=5,
             reid_interval=10,
+            job_id=job_id,
         )
 
         # Step 2: Run Real AI Processing

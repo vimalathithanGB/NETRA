@@ -8,7 +8,7 @@ import json
 import logging
 import argparse
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 from ai_engine.integration.backend_client import NETRABackendClient
 
@@ -133,7 +133,7 @@ def sanitize_route_prediction(rp: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def run_ai_ingestion(backend_url: str = None, runs_dir: Path = None) -> Dict[str, Any]:
+def run_ai_ingestion(backend_url: Optional[str] = None, runs_dir: Optional[Path] = None) -> Dict[str, Any]:
     """Execute complete ingestion of real AI pipeline outputs into backend."""
     client = NETRABackendClient(backend_url=backend_url)
     runs_dir = runs_dir or (PROJECT_ROOT / "runs")
@@ -251,5 +251,5 @@ if __name__ == "__main__":
     parser.add_argument("--runs-dir", default=None, help="Path to runs/ output directory")
     args = parser.parse_args()
 
-    runs_path = Path(args.runs_dir) if args.runs_dir else None
+    runs_path: Optional[Path] = Path(args.runs_dir) if args.runs_dir else None
     run_ai_ingestion(backend_url=args.url, runs_dir=runs_path)

@@ -77,8 +77,8 @@ def _process_video_background_task(job_id: str, camera_id: str, input_video_path
     cmd = [
         str(python_exe),
         str(runner_script),
-        "--job-id", str(job_id),
-        "--camera-id", str(camera_id),
+        "--job-id", job_id,
+        "--camera-id", camera_id,
         "--video-path", str(input_video_path),
         "--output-dir", str(job_dir),
     ]

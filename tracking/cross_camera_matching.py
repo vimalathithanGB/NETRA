@@ -206,7 +206,7 @@ def compute_plate_match(
 
 def compute_class_match(classA: str, classB: str) -> float:
     """Compares vehicle semantic classes (car, truck, bus, etc.)."""
-    return 1.0 if str(classA).lower() == str(classB).lower() else 0.0
+    return 1.0 if classA.lower() == classB.lower() else 0.0
 
 
 def compute_fusion_score(

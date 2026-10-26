@@ -9,8 +9,7 @@ import {
   getVehicleTrajectory,
   getAlerts
 } from '../services/gisService';
-import { Circle, Popup, Marker, Polyline } from 'react-leaflet';
-import L from 'leaflet';
+
 
 // Location hierarchy data
 const MONITORING_REGIONS = [
@@ -80,9 +79,14 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
     getCameras().then((cams) => {
       setCameras(cams || []);
       if (cams && cams.length > 0 && selectedCity === 'Coimbatore') {
-        const avgLat = cams.reduce((sum, c) => sum + c.latitude, 0) / cams.length;
-        const avgLng = cams.reduce((sum, c) => sum + c.longitude, 0) / cams.length;
-        setMapCenter([avgLat, avgLng]);
+        const validCams = cams.filter(c => c && typeof c.latitude === 'number' && typeof c.longitude === 'number' && isFinite(c.latitude) && isFinite(c.longitude));
+        if (validCams.length > 0) {
+          const avgLat = validCams.reduce((sum, c) => sum + c.latitude, 0) / validCams.length;
+          const avgLng = validCams.reduce((sum, c) => sum + c.longitude, 0) / validCams.length;
+          if (isFinite(avgLat) && isFinite(avgLng)) {
+            setMapCenter([avgLat, avgLng]);
+          }
+        }
       }
     });
 
@@ -348,33 +352,6 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
     }
     return [];
   }, [selectedVehicleTrajectory, observedCameraSequence, cameras]);
-
-  const incidentIcon = useMemo(() => L.divIcon({
-    html: `
-      <div style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background-color: #dc2626; border: 2px solid #ffffff; border-radius: 9999px; box-shadow: 0 0 10px rgba(220, 38, 38, 0.7); cursor: pointer;">
-        <span style="color: #ffffff; font-size: 12px; font-weight: 900; line-height: 1;">!</span>
-      </div>
-    `,
-    className: 'gis-incident-pin',
-    iconSize: [24, 24],
-    iconAnchor: [12, 12],
-    popupAnchor: [0, -14]
-  }), []);
-
-  const tempPlacementIcon = useMemo(() => L.divIcon({
-    html: `
-      <div style="position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
-        <span style="position: absolute; inset: -6px; border-radius: 9999px; background: rgba(2, 132, 199, 0.4); animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
-        <div style="width: 28px; height: 28px; border-radius: 9999px; background-color: #0284c7; border: 3px solid #ffffff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.6); display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 900; font-size: 14px;">
-          +
-        </div>
-      </div>
-    `,
-    className: 'temp-placement-pin',
-    iconSize: [36, 36],
-    iconAnchor: [18, 18],
-    popupAnchor: [0, -20]
-  }), []);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', boxSizing: 'border-box' }}>
@@ -1043,6 +1020,11 @@ export default function DashboardPage({ onAddNotification, setRoute }) {
                   center={mapCenter}
                   zoom={mapZoom}
                   height="100%"
+                  cameras={filteredCameras}
+                  onSelectCamera={(cam) => {
+                    setMapCenter([cam.latitude, cam.longitude]);
+                    setMapZoom(16);
+                  }}
                   onMapClick={handleMapClick}
                 />
 

@@ -6,6 +6,7 @@ import cesium from 'vite-plugin-cesium';
 export default defineConfig({
   plugins: [react(), cesium()],
   server: {
+    host: '127.0.0.1',
     port: 5173,
     open: false,
     proxy: {

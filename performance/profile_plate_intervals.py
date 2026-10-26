@@ -250,7 +250,7 @@ def run_configuration_benchmark(
                 torch.cuda.synchronize()
             t1 = time.perf_counter()
 
-            num_boxes = len(res[0].boxes) if len(res) > 0 and res[0].boxes is not None else 0
+            num_boxes = len(res[0].boxes) if len(res) > 0 and res[0].boxes is not None else 0  # type: ignore[arg-type, index]
             telemetry.record_plate_yolo(t1 - t0, num_boxes=num_boxes, skipped=False)
             return res
         else:
@@ -627,7 +627,7 @@ def main():
     has_cuda = torch.cuda.is_available()
     gpu_name = torch.cuda.get_device_name(0) if has_cuda else "None (CPU)"
     vram_gb = round(torch.cuda.get_device_properties(0).total_memory / (1024.0**3), 2) if has_cuda else 0.0
-    cuda_ver = torch.version.cuda or "N/A"
+    cuda_ver = torch.version.cuda or "N/A"  # type: ignore[attr-defined]
     ultralytics_ver = "Unknown"
     paddleocr_ver = "Unknown"
 

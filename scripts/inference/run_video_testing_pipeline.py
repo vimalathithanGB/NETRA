@@ -200,49 +200,12 @@ def run_pipeline(
         else:
             logger.warning(f"Raw annotated video not found at {raw_annotated_video}")
 
-        # Step 4: Database Ingestion via existing ingest_service
-        update_job_state(
-            state_file=state_file,
-            status="PROCESSING",
-            stage="DATABASE_INGESTION",
-            stage_label=f"Persisting {len(vehicle_tracks)} vehicle observations to PostgreSQL/PostGIS...",
-            progress_percent=85,
+        has_output_video = (
+            (web_annotated_video.exists() and web_annotated_video.stat().st_size > 0)
+            or (raw_annotated_video.exists() and raw_annotated_video.stat().st_size > 0)
         )
+        output_status = "GENERATED" if has_output_video else "MISSING"
 
-        db_ingest_count = 0
-        try:
-            from app.db.session import SessionLocal
-            from app.schemas.ai_contracts import VehicleTrackInput
-            from app.services.ingest_service import ingest_tracks
-
-            db = SessionLocal()
-            try:
-                # Convert raw track dicts to validated VehicleTrackInput objects
-                validated_tracks = []
-                for tr in vehicle_tracks:
-                    try:
-                        validated_tracks.append(VehicleTrackInput.model_validate(tr))
-                    except Exception as val_err:
-                        logger.warning(f"Skipping track {tr.get('track_id')} validation: {val_err}")
-
-                if validated_tracks:
-                    db_ingest_count = ingest_tracks(
-                        db=db,
-                        camera_id=camera_id,
-                        tracks=validated_tracks,
-                        commit=True,
-                    )
-                    logger.info(f"Successfully ingested {db_ingest_count} observations into DB for {camera_id}.")
-            finally:
-                db.close()
-        except Exception as db_err:
-            logger.error(f"Database ingestion error: {db_err}", exc_info=True)
-            # We record error notice in metrics but allow pipeline completion
-            summary_stats["db_ingest_error"] = str(db_err)
-
-        summary_stats["db_ingested_observations"] = db_ingest_count
-
-        # Step 5: Completed
         metrics_payload = {
             "total_frames": telemetry.get("metadata", {}).get("total_frames", 0),
             "processed_frames": telemetry.get("metadata", {}).get("processed_frames", 0),
@@ -257,7 +220,7 @@ def run_pipeline(
             "stable_plate_tracks": summary_stats.get("stable_plate_tracks", 0),
             "tentative_plate_tracks": summary_stats.get("tentative_plate_tracks", 0),
             "reid_embeddings": summary_stats.get("total_reid_observations", 0),
-            "db_ingested_observations": db_ingest_count,
+            "db_ingested_observations": 0,
             "device": telemetry.get("metadata", {}).get("device", "cpu"),
             "detections": [
                 {
@@ -273,18 +236,26 @@ def run_pipeline(
             ],
         }
 
-        video_url = f"/api/v1/video-testing/jobs/{job_id}/video"
+        video_url = f"/api/v1/video-testing/jobs/{job_id}/video" if has_output_video else None
 
+        # Hand off to backend video_testing worker for single-owner DB ingestion & final status.
         update_job_state(
             state_file=state_file,
-            status="COMPLETED",
-            stage="COMPLETED",
-            stage_label="AI video processing and database ingestion complete.",
-            progress_percent=100,
+            status="PROCESSING",
+            stage="DATABASE_INGESTION",
+            stage_label="AI video processing complete. Persisting observations to database...",
+            progress_percent=85,
             metrics=metrics_payload,
             video_relative_url=video_url,
+            extra={
+                "processing_status": "COMPLETED",
+                "output_status": output_status,
+                "ingestion_status": "PENDING",
+                "ingestion_error": None,
+                "warning": None,
+            },
         )
-        logger.info(f"Job {job_id} successfully completed.")
+        logger.info(f"AI worker finished for job {job_id} (output_status={output_status}).")
 
     except Exception as e:
         logger.error(f"Pipeline failed for job {job_id}: {e}", exc_info=True)
@@ -295,6 +266,11 @@ def run_pipeline(
             stage_label="AI processing failed.",
             progress_percent=100,
             error=str(e),
+            extra={
+                "processing_status": "FAILED",
+                "output_status": "FAILED",
+                "ingestion_status": "NOT_RUN",
+            },
         )
         sys.exit(1)
 

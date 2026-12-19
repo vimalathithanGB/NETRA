@@ -95,6 +95,12 @@ export const MapControls: React.FC<MapControlsProps> = ({
     );
   }, [map, onLocate]);
 
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
   const handleFullscreen = useCallback(() => {
     const container = map?.getContainer();
     if (!container) return;

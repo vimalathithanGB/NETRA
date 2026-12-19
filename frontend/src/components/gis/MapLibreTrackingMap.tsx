@@ -21,7 +21,7 @@ export interface MapLibreTrackingMapProps {
   selectedDetection?: VehicleDetection | null;
   onSelectDetection?: (detection: VehicleDetection) => void;
   selectedCamera?: Camera | null;
-  onSelectCamera?: (camera: Camera) => void;
+  onSelectCamera?: (camera: Camera | null) => void;
   showPredictedRoutes?: boolean;
   onTogglePredictedRoutes?: (active: boolean) => void;
   center?: [number, number]; // [lat, lng]
@@ -70,8 +70,9 @@ export const MapLibreTrackingMap: React.FC<MapLibreTrackingMapProps> = ({
   onSelectDetection,
   selectedCamera = null,
   onSelectCamera,
-  showPredictedRoutes = true,
-  onTogglePredictedRoutes,
+  // Disabled by default: original hardcoded predicted corridors are not propagated.
+  showPredictedRoutes = false,
+  onTogglePredictedRoutes: _onTogglePredictedRoutes,
   center = [11.0220, 76.9650], // Centered on Coimbatore arterial grid
   zoom = 13.0,
   autoFitCoords,
@@ -97,6 +98,8 @@ export const MapLibreTrackingMap: React.FC<MapLibreTrackingMapProps> = ({
     if (selectedCamera) {
       setPopupCamera(selectedCamera);
       setPopupDetection(null);
+    } else {
+      setPopupCamera(null);
     }
   }, [selectedCamera]);
 
@@ -105,6 +108,8 @@ export const MapLibreTrackingMap: React.FC<MapLibreTrackingMapProps> = ({
     if (selectedDetection) {
       setPopupDetection(selectedDetection);
       setPopupCamera(null);
+    } else {
+      setPopupDetection(null);
     }
   }, [selectedDetection]);
 
@@ -206,19 +211,15 @@ export const MapLibreTrackingMap: React.FC<MapLibreTrackingMapProps> = ({
     });
   }, [trajectory, displayCameras]);
 
-  const latestDetection = useMemo(() => {
+  const _unusedShowPredicted = showPredictedRoutes;
+  void _unusedShowPredicted;
+  const _unusedLatest = useMemo(() => {
     if (trajectory?.detections && trajectory.detections.length > 0) {
-      const raw = trajectory.detections[trajectory.detections.length - 1];
-      const normId = normalizeCamId(raw.cameraId);
-      const cam = displayCameras.find((c) => normalizeCamId(c.id) === normId);
-      return {
-        ...raw,
-        longitude: cam ? cam.longitude : raw.longitude,
-        latitude: cam ? cam.latitude : raw.latitude
-      };
+      return trajectory.detections[trajectory.detections.length - 1];
     }
     return null;
-  }, [trajectory, displayCameras]);
+  }, [trajectory]);
+  void _unusedLatest;
 
   // Center/fly on detection if provided
   useEffect(() => {
@@ -436,58 +437,9 @@ export const MapLibreTrackingMap: React.FC<MapLibreTrackingMapProps> = ({
             );
           })}
 
-        {/* ------------------------------------------------------------- */}
-        {/* Predicted Exit Corridors (When enabled)                       */}
-        {/* ------------------------------------------------------------- */}
-        {showPredictedRoutes && latestDetection && (
-          <>
-            <MapRoute
-              id="predicted-exit-north"
-              coordinates={[
-                [latestDetection.longitude, latestDetection.latitude],
-                [latestDetection.longitude + 0.0038, latestDetection.latitude + 0.0042]
-              ]}
-              color="#f59e0b"
-              width={3}
-              opacity={0.85}
-              dashArray={[4, 3]}
-            />
-            <MapMarker
-              longitude={latestDetection.longitude + 0.0038}
-              latitude={latestDetection.latitude + 0.0042}
-            >
-              <MarkerContent>
-                <div className="netra-egress-badge" style={{ borderColor: '#f59e0b', color: '#f59e0b' }}>
-                  <span>NORTH ARTERY</span>
-                  <span className="netra-egress-pct">45%</span>
-                </div>
-              </MarkerContent>
-            </MapMarker>
-
-            <MapRoute
-              id="predicted-exit-east"
-              coordinates={[
-                [latestDetection.longitude, latestDetection.latitude],
-                [latestDetection.longitude + 0.0045, latestDetection.latitude - 0.0028]
-              ]}
-              color="#38bdf8"
-              width={3}
-              opacity={0.8}
-              dashArray={[4, 3]}
-            />
-            <MapMarker
-              longitude={latestDetection.longitude + 0.0045}
-              latitude={latestDetection.latitude - 0.0028}
-            >
-              <MarkerContent>
-                <div className="netra-egress-badge" style={{ borderColor: '#38bdf8', color: '#38bdf8' }}>
-                  <span>EAST HIGHWAY</span>
-                  <span className="netra-egress-pct">35%</span>
-                </div>
-              </MarkerContent>
-            </MapMarker>
-          </>
-        )}
+        {/* Predicted Exit Corridors intentionally disabled:
+            Original hardcoded straight-line "NORTH ARTERY 45%" / "EAST HIGHWAY 35%"
+            overlays are fabricated and not backed by a backend prediction read API. */}
 
         {/* ------------------------------------------------------------- */}
         {/* Interactive Camera Telemetry Popup                            */}
@@ -496,7 +448,10 @@ export const MapLibreTrackingMap: React.FC<MapLibreTrackingMapProps> = ({
           <MapPopup
             longitude={popupCamera.longitude}
             latitude={popupCamera.latitude}
-            onClose={() => setPopupCamera(null)}
+            onClose={() => {
+              setPopupCamera(null);
+              onSelectCamera?.(null);
+            }}
             offset={24}
           >
             <div style={{ minWidth: '220px' }}>
@@ -564,7 +519,15 @@ export const MapLibreTrackingMap: React.FC<MapLibreTrackingMapProps> = ({
               </div>
               <div style={{ fontSize: '11px', color: '#9DB0C9', display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <div>Vehicle Type: <span style={{ color: '#38bdf8', textTransform: 'uppercase' }}>{popupDetection.vehicleType || 'Vehicle'}</span></div>
-                <div>Confidence: <span style={{ color: '#22c55e', fontWeight: 700 }}>{(popupDetection.confidence * 100).toFixed(1)}%</span></div>
+                <div>Confidence: <span style={{ color: '#22c55e', fontWeight: 700 }}>{
+                  popupDetection.confidence == null || !Number.isFinite(popupDetection.confidence)
+                    ? 'Not available'
+                    : popupDetection.confidenceScale === '0-1'
+                      ? `${(popupDetection.confidence * 100).toFixed(1)}%`
+                      : popupDetection.confidenceScale === '0-100'
+                        ? `${popupDetection.confidence.toFixed(1)}%`
+                        : `${popupDetection.confidence} (scale unverified)`
+                }</span></div>
                 {popupDetection.speed && (
                   <div>Instantaneous Speed: <span style={{ color: '#e2e8f0' }}>{popupDetection.speed}</span></div>
                 )}
@@ -619,22 +582,7 @@ export const MapLibreTrackingMap: React.FC<MapLibreTrackingMapProps> = ({
             </button>
           </div>
 
-          {/* Toggle predicted routes button */}
-          {trajectory && (
-            <div className="mapcn-control-group">
-              <button
-                type="button"
-                className={`mapcn-control-button ${showPredictedRoutes ? 'active' : ''}`}
-                title="Toggle Predicted Corridors"
-                onClick={() => onTogglePredictedRoutes?.(!showPredictedRoutes)}
-                aria-label="Toggle predicted corridors"
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: '18px', color: showPredictedRoutes ? '#f59e0b' : '#94a3b8' }}>
-                  alt_route
-                </span>
-              </button>
-            </div>
-          )}
+          {/* Predicted corridors toggle hidden until a real backend prediction read API exists */}
         </MapControls>
 
         {/* Floating Route Legend & Telemetry HUD */}
@@ -648,21 +596,15 @@ export const MapLibreTrackingMap: React.FC<MapLibreTrackingMapProps> = ({
             </div>
             <div className="netra-legend-row">
               <div className="netra-legend-line" style={{ background: '#00C8FF' }} />
-              <span>Verified Trajectory Path</span>
+              <span>Observed Camera Path</span>
             </div>
-            {showPredictedRoutes && (
-              <div className="netra-legend-row">
-                <div className="netra-legend-line dashed" style={{ color: '#f59e0b' }} />
-                <span>Predicted Exit Corridors</span>
-              </div>
-            )}
             <div className="netra-legend-row">
               <div className="netra-legend-dot" style={{ background: '#22c55e' }} />
-              <span>Active Sensor Node ({cameras.length})</span>
+              <span>Configured Node ({displayCameras.length})</span>
             </div>
             <div className="netra-legend-row">
               <div className="netra-legend-dot" style={{ background: '#ea580c' }} />
-              <span>Latest Verified Checkpoint</span>
+              <span>Latest Sighting</span>
             </div>
           </div>
         )}
@@ -677,7 +619,7 @@ export const MapLibreTrackingMap: React.FC<MapLibreTrackingMapProps> = ({
             <span>{telemetry.zoom}</span>
             <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
             <span className="netra-hud-badge-label">NODES</span>
-            <span>{cameras.length} CAMERAS</span>
+            <span>{displayCameras.length} CAMERAS</span>
             <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
             <span className="netra-hud-badge-label">STYLE</span>
             <span>{BASEMAP_STYLES[activeStyleKey].name}</span>

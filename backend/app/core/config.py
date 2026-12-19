@@ -26,6 +26,24 @@ class Settings(BaseSettings):
     # API Routing
     API_V1_PREFIX: str = "/api/v1"
 
+    # Video Processing Worker Limits
+    VIDEO_PROCESSING_TIMEOUT_SECONDS: int = 900
+    VIDEO_MAX_FILE_SIZE_MB: int = 150
+
+    @field_validator("VIDEO_PROCESSING_TIMEOUT_SECONDS")
+    @classmethod
+    def validate_timeout_seconds(cls, v: int) -> int:
+        if v < 30:
+            raise ValueError("VIDEO_PROCESSING_TIMEOUT_SECONDS must be at least 30 seconds")
+        return v
+
+    @field_validator("VIDEO_MAX_FILE_SIZE_MB")
+    @classmethod
+    def validate_max_size_mb(cls, v: int) -> int:
+        if v < 1:
+            raise ValueError("VIDEO_MAX_FILE_SIZE_MB must be at least 1 MB")
+        return v
+
     # CORS
     CORS_ORIGINS: Union[List[str], str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 

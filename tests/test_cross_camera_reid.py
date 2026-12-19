@@ -40,6 +40,11 @@ from tracking.cross_camera_reid import (
     clean_plate_text,
     EMBEDDING_DIM,
 )
+from tracking.cross_camera_matching import (
+    CrossCameraMatcher,
+    CameraVehicleObservation as LegacyCameraObservation,
+    compute_reid_cosine_similarity as legacy_compute_reid_cosine_similarity,
+)
 from app.schemas.ai_contracts import CrossCameraMatchInput, GlobalVehicleInput
 
 
@@ -675,3 +680,159 @@ def test_21_backend_ai_contracts_compatibility():
     pydantic_entity = GlobalVehicleInput.model_validate(contract_entity)
     assert pydantic_entity.global_vehicle_id.startswith("GV_")
     assert len(pydantic_entity.observations) == 2
+
+
+# ---------------------------------------------------------------------------
+# Phase 04 Regression Tests (AI-01 & Cross-Camera Matching Consistency)
+# ---------------------------------------------------------------------------
+
+def test_22_class_only_without_plate_or_embedding_rejected_in_both_matchers():
+    """Same class with no plate and no embedding must REJECT (never match_score=1.0)."""
+    matcher = MultiCameraVehicleMatcher(accept_threshold=0.75)
+    obs1 = CameraVehicleObservation("CAM_01", 1, "car", 1, 10, None)
+    obs2 = CameraVehicleObservation("CAM_02", 2, "car", 15, 25, None)
+
+    match = matcher.compare_pair(obs1, obs2)
+    assert match.matched is False
+    assert match.decision == "REJECT"
+    assert match.match_score == 0.0
+    assert match.reid_similarity is None
+    assert match.plate_match is None
+    assert match.available_evidence == ["class"]
+    assert match.rejection_reason == "insufficient_identity_evidence_class_only"
+
+    # Also ensure compute_fusion_score itself does not inflate class-only to 1.0
+    fusion_score, fusion_ev = matcher.compute_fusion_score(None, None, 1.0)
+    assert fusion_score == 0.0
+    assert fusion_ev == ["class"]
+
+    # Legacy CrossCameraMatcher must enforce the same guard
+    legacy_matcher = CrossCameraMatcher(match_threshold=0.75)
+    l_obs1 = LegacyCameraObservation("CAM_01", 1, "car", 1, 10, None, "unknown", 0.0, None)
+    l_obs2 = LegacyCameraObservation("CAM_02", 2, "car", 15, 25, None, "unknown", 0.0, None)
+    l_match = legacy_matcher.compare_pair(l_obs1, l_obs2)
+    assert l_match.matched is False
+    assert l_match.decision == "REJECT"
+    assert l_match.match_score == 0.0
+    assert l_match.rejection_reason == "insufficient_identity_evidence_class_only"
+
+
+def test_23_below_threshold_appearance_plus_same_class_rejected():
+    """Below-threshold Re-ID similarity + same class without plate must not ACCEPT."""
+    matcher = MultiCameraVehicleMatcher(accept_threshold=0.75, review_threshold=0.65, min_reid_for_accept=0.65)
+    vec1 = create_unit_vector(101)
+    vec_rand = create_unit_vector(102)
+    arr1 = np.array(vec1, dtype=np.float32)
+    arr_r = np.array(vec_rand, dtype=np.float32)
+    ortho = arr_r - np.dot(arr1, arr_r) * arr1
+    ortho = ortho / np.linalg.norm(ortho)
+    # Cosine similarity = 0.40 -> fusion (0.6*0.4 + 0.1*1.0)/0.7 = 0.4857 < 0.65
+    vec2 = (0.40 * arr1 + math.sqrt(1.0 - 0.40 ** 2) * ortho).tolist()
+
+    obs1 = CameraVehicleObservation("CAM_01", 1, "car", 1, 10, vec1)
+    obs2 = CameraVehicleObservation("CAM_02", 2, "car", 15, 25, vec2)
+    match = matcher.compare_pair(obs1, obs2)
+    assert match.matched is False
+    assert match.decision == "REJECT"
+
+    legacy_matcher = CrossCameraMatcher(match_threshold=0.75)
+    l1 = LegacyCameraObservation("CAM_01", 1, "car", 1, 10, None, "unknown", 0.0, vec1)
+    l2 = LegacyCameraObservation("CAM_02", 2, "car", 15, 25, None, "unknown", 0.0, vec2)
+    l_match = legacy_matcher.compare_pair(l1, l2)
+    assert l_match.matched is False
+    assert l_match.decision == "REJECT"
+
+
+def test_24_invalid_zero_norm_and_malformed_embeddings_handled_safely():
+    """Empty, zero-norm, malformed, and non-finite embeddings are treated as unavailable."""
+    vec_good = create_unit_vector(201)
+    vec_zero = [0.0] * EMBEDDING_DIM
+    vec_malformed = [["bad"]] * 512
+
+    assert compute_reid_cosine_similarity(vec_good, vec_zero) is None
+    assert compute_reid_cosine_similarity(vec_good, vec_malformed) is None
+    assert legacy_compute_reid_cosine_similarity(vec_good, vec_zero) is None
+    assert legacy_compute_reid_cosine_similarity(vec_good, vec_malformed) is None
+    assert legacy_compute_reid_cosine_similarity([], vec_good) is None
+
+    matcher = MultiCameraVehicleMatcher()
+    obs1 = CameraVehicleObservation("CAM_01", 1, "car", 1, 10, vec_good)
+    obs2 = CameraVehicleObservation("CAM_02", 2, "car", 15, 25, vec_zero)
+    match = matcher.compare_pair(obs1, obs2)
+    assert match.matched is False
+    assert match.decision == "REJECT"
+    assert match.match_score == 0.0
+    assert match.rejection_reason == "insufficient_identity_evidence_class_only"
+
+
+def test_25_valid_appearance_and_plate_policies_preserved_in_legacy_matcher():
+    """Legacy CrossCameraMatcher accepts valid appearance/plate matches and rejects conflicting plates."""
+    legacy_matcher = CrossCameraMatcher(match_threshold=0.75)
+    vec = create_unit_vector(301)
+
+    # Appearance-supported
+    a1 = LegacyCameraObservation("CAM_01", 1, "car", 1, 10, None, "unknown", 0.0, vec)
+    a2 = LegacyCameraObservation("CAM_02", 2, "car", 15, 25, None, "unknown", 0.0, copy.deepcopy(vec))
+    res_app = legacy_matcher.compare_pair(a1, a2)
+    assert res_app.matched is True
+    assert res_app.decision == "ACCEPT"
+
+    # Plate-supported (missing embedding)
+    p1 = LegacyCameraObservation("CAM_01", 1, "car", 1, 10, "TN38AB1234", "stable", 0.9, None)
+    p2 = LegacyCameraObservation("CAM_02", 2, "car", 15, 25, "TN38AB1234", "stable", 0.9, None)
+    res_plate = legacy_matcher.compare_pair(p1, p2)
+    assert res_plate.matched is True
+    assert res_plate.decision == "ACCEPT"
+
+    # Conflicting plates even with identical embedding -> REJECT
+    c1 = LegacyCameraObservation("CAM_01", 1, "car", 1, 10, "TN38AB1234", "stable", 0.9, vec)
+    c2 = LegacyCameraObservation("CAM_02", 2, "car", 15, 25, "TN07CY2784", "stable", 0.9, copy.deepcopy(vec))
+    res_conflict = legacy_matcher.compare_pair(c1, c2)
+    assert res_conflict.matched is False
+    assert res_conflict.decision == "REJECT"
+    assert res_conflict.rejection_reason == "conflicting_plates"
+
+
+def test_26_temporal_ordering_directed_vs_unordered_and_incomparable_timestamps():
+    """
+    - Directed transition (directed=True) with impossible timestamp order -> REJECT.
+    - Unordered candidate pair (directed=False / match_all_pairs) with negative delta -> NOT blindly rejected.
+    - Missing or non-finite (NaN) timestamps -> handled explicitly with time_delta_seconds=None.
+    """
+    matcher = MultiCameraVehicleMatcher(accept_threshold=0.75)
+    vec = create_unit_vector(401)
+
+    earlier = CameraVehicleObservation(
+        "CAM_01", 1, "car", 1, 10, vec,
+        first_seen_timestamp=1700000000.0, last_seen_timestamp=1700000010.0,
+    )
+    later = CameraVehicleObservation(
+        "CAM_02", 2, "car", 20, 30, copy.deepcopy(vec),
+        first_seen_timestamp=1700000050.0, last_seen_timestamp=1700000060.0,
+    )
+
+    # Unordered pair: (later, earlier) has negative delta, must NOT be blindly rejected
+    unordered = matcher.compare_pair(later, earlier, directed=False)
+    assert unordered.time_delta_seconds == -60.0
+    assert unordered.matched is True
+    assert unordered.decision == "ACCEPT"
+
+    # match_all_pairs with reversed list order must still link valid vehicle
+    entities, stats = matcher.resolve_global_identities([later, earlier])
+    assert len(entities) == 1
+    assert stats["multi_camera_entities"] == 1
+
+    # Directed transition (later -> earlier) establishes impossible temporal order -> REJECT
+    impossible_dir = matcher.compare_pair(later, earlier, directed=True)
+    assert impossible_dir.matched is False
+    assert impossible_dir.decision == "REJECT"
+    assert "impossible_temporal_order" in (impossible_dir.rejection_reason or "")
+
+    # Incomparable (NaN) timestamp does not crash or falsely reject
+    bad_ts = CameraVehicleObservation(
+        "CAM_02", 3, "car", 20, 30, copy.deepcopy(vec),
+        first_seen_timestamp=float("nan"), last_seen_timestamp=float("nan"),
+    )
+    incomp = matcher.compare_pair(earlier, bad_ts, directed=True)
+    assert incomp.time_delta_seconds is None
+    assert incomp.matched is True

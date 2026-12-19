@@ -1,9 +1,18 @@
 """Vehicle trajectory query and reconstruction service."""
 from typing import Optional, List
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.models.entities import VehicleTrajectory, TrajectorySegment, Camera, VehicleObservation, GlobalVehicle
 from app.schemas.frontend import VehicleTrajectoryResponse, VehicleDetectionResponse
+
+
+_KNOWN_SEED_GV_IDS = {
+    "GV-TN-38-AB1234",
+    "GV-DL-04-C8891",
+    "GV-HR-26-DK5092",
+    "GV-UP-16-F3301",
+}
 
 
 def _normalize_plate(plate: str) -> str:
@@ -63,87 +72,11 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
         # Fetch camera map for fast lookup
         cameras = {c.id: c for c in db.execute(select(Camera)).scalars().all()}
 
-    except Exception:
-        # Graceful fallback for standard verified vehicles when DB is offline
-        if norm in ("TN07CY2784", "GV000001", "GV_000001"):
-            return VehicleTrajectoryResponse(
-                plate="TN07CY2784",
-                status="Active Track",
-                totalDistanceKm=3.4,
-                avgSpeedKmH=42.5,
-                detections=[
-                    VehicleDetectionResponse(
-                        cameraId="CAM_01",
-                        cameraName="CAM_01 - SIMULATED_ROAD_A",
-                        latitude=11.0168,
-                        longitude=76.9558,
-                        timestamp="14:02:15",
-                        plate="TN07CY2784",
-                        vehicleType="car",
-                        confidence=99.2,
-                        direction="North",
-                        speed="42 km/h",
-                    ),
-                    VehicleDetectionResponse(
-                        cameraId="CAM_02",
-                        cameraName="CAM_02 - SIMULATED_ROAD_B",
-                        latitude=11.0192,
-                        longitude=76.9581,
-                        timestamp="14:06:40",
-                        plate="TN07CY2784",
-                        vehicleType="car",
-                        confidence=98.8,
-                        direction="North-East",
-                        speed="45 km/h",
-                    ),
-                    VehicleDetectionResponse(
-                        cameraId="CAM_03",
-                        cameraName="CAM_03 - SIMULATED_ROAD_C",
-                        latitude=11.0225,
-                        longitude=76.9610,
-                        timestamp="14:11:10",
-                        plate="TN07CY2784",
-                        vehicleType="car",
-                        confidence=97.5,
-                        direction="East",
-                        speed="40 km/h",
-                    ),
-                ],
-            )
-        elif norm in ("TN38AB1234", "GV000002", "GV_000002"):
-            return VehicleTrajectoryResponse(
-                plate="TN38AB1234",
-                status="Active Track",
-                totalDistanceKm=1.9,
-                avgSpeedKmH=38.0,
-                detections=[
-                    VehicleDetectionResponse(
-                        cameraId="CAM_01",
-                        cameraName="CAM_01 - SIMULATED_ROAD_A",
-                        latitude=11.0168,
-                        longitude=76.9558,
-                        timestamp="14:15:30",
-                        plate="TN38AB1234",
-                        vehicleType="motorcycle",
-                        confidence=98.4,
-                        direction="North",
-                        speed="38 km/h",
-                    ),
-                    VehicleDetectionResponse(
-                        cameraId="CAM_02",
-                        cameraName="CAM_02 - SIMULATED_ROAD_B",
-                        latitude=11.0192,
-                        longitude=76.9581,
-                        timestamp="14:19:10",
-                        plate="TN38AB1234",
-                        vehicleType="motorcycle",
-                        confidence=98.0,
-                        direction="North-East",
-                        speed="40 km/h",
-                    ),
-                ],
-            )
-        return None
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable while loading vehicle trajectory.",
+        ) from exc
 
     detections: List[VehicleDetectionResponse] = []
     # If trajectory has segments, build detections from segments
@@ -161,12 +94,14 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
                         cameraName=from_cam.name,
                         latitude=from_cam.latitude,
                         longitude=from_cam.longitude,
-                        timestamp=seg.from_timestamp or "14:00:00",
+                        timestamp=seg.from_timestamp,
                         plate=target_traj.plate_text or plate_text,
                         vehicleType=target_traj.vehicle_class,
-                        confidence=99.2,
-                        direction=seg.direction or "North",
-                        speed=f"{int(seg.average_speed_kmh)} km/h" if seg.average_speed_kmh else "45 km/h",
+                        confidence=None,
+                        confidence_scale="unavailable",
+                        direction=seg.direction,
+                        speed=None,
+                        speed_is_estimated=False,
                     )
                 )
 
@@ -177,12 +112,14 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
                         cameraName=to_cam.name,
                         latitude=to_cam.latitude,
                         longitude=to_cam.longitude,
-                        timestamp=seg.to_timestamp or "14:15:00",
+                        timestamp=seg.to_timestamp,
                         plate=target_traj.plate_text or plate_text,
                         vehicleType=target_traj.vehicle_class,
-                        confidence=99.0,
-                        direction=seg.direction or "North-East",
-                        speed=f"{int(seg.average_speed_kmh)} km/h" if seg.average_speed_kmh else "50 km/h",
+                        confidence=None,
+                        confidence_scale="unavailable",
+                        direction=seg.direction,
+                        speed=None,
+                        speed_is_estimated=False,
                     )
                 )
 
@@ -208,20 +145,38 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
                     cameraName=cam.name,
                     latitude=cam.latitude,
                     longitude=cam.longitude,
-                    timestamp=f"14:{20 + idx * 5:02d}:00",
+                    timestamp=None,
                     plate=target_traj.plate_text or plate_text,
                     vehicleType=target_traj.vehicle_class,
-                    confidence=99.0,
-                    direction="North-East",
-                    speed=f"{int(target_traj.average_speed_kmh)} km/h" if target_traj.average_speed_kmh else "48 km/h",
+                    confidence=None,
+                    confidence_scale="unavailable",
+                    direction=None,
+                    speed=None,
+                    speed_is_estimated=False,
                 )
             )
             existing_cam_ids.add(cam.id)
 
+    uses_sim_cam = any(
+        (c := _resolve_cam(cameras, d.cameraId)) is not None and (c.road_name or "").upper().startswith("SIMULATED_")
+        for d in detections
+    )
+    if (target_traj.global_vehicle_id in _KNOWN_SEED_GV_IDS) or uses_sim_cam:
+        data_origin = "simulated"
+        is_simulated: Optional[bool] = True
+    else:
+        data_origin = "unknown"
+        is_simulated = None
+
     return VehicleTrajectoryResponse(
         plate=target_traj.plate_text or plate_text,
         status="Active Track",
-        totalDistanceKm=round(target_traj.total_distance_meters / 1000.0, 1),
-        avgSpeedKmH=round(target_traj.average_speed_kmh, 1),
+        totalDistanceKm=round(target_traj.total_distance_meters / 1000.0, 1) if target_traj.total_distance_meters else None,
+        avgSpeedKmH=None,
+        speed_is_estimated=False,
+        storage_source="database",
+        data_origin=data_origin,
+        is_simulated=is_simulated,
+        provenance=data_origin,
         detections=detections,
     )

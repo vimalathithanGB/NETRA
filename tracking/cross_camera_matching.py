@@ -35,6 +35,7 @@ IMPORTANT IDENTITY & DATASET NOTICE:
       the matching engine and identity resolution logic before deployment on physical camera networks.
 """
 
+import math
 import os
 import sys
 import json
@@ -107,6 +108,8 @@ class CameraVehicleObservation:
     observation_count: int = 1
     valid_observation_count: int = 0
     best_ocr_confidence: Optional[float] = None
+    first_seen_timestamp: Optional[float] = None
+    last_seen_timestamp: Optional[float] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -126,6 +129,9 @@ class MatchExplanation:
     match_score: float
     threshold: float
     matched: bool
+    decision: str = "REJECT"
+    rejection_reason: Optional[str] = None
+    time_delta_seconds: Optional[float] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -148,27 +154,45 @@ class GlobalVehicleEntity:
 # 2. MATCHING & SIMILARITY FUNCTIONS
 # =============================================================================
 
+def _finite_timestamp(ts: Any) -> Optional[float]:
+    if ts is None or isinstance(ts, bool) or not isinstance(ts, (int, float)):
+        return None
+    val = float(ts)
+    return val if math.isfinite(val) else None
+
+
 def compute_reid_cosine_similarity(
     vecA: Optional[List[float]],
     vecB: Optional[List[float]],
 ) -> Optional[float]:
     """
     Computes cosine similarity between two 512-D L2-normalized embeddings.
-    Because vectors are unit-normalized, cosine similarity equals the dot product.
-
-    Returns:
-        float in [-1.0, 1.0] if both vectors are valid and finite, else None.
+    Returns float in [-1.0, 1.0] if both vectors are valid, finite, and non-zero norm, else None.
     """
     if vecA is None or vecB is None:
         return None
-    if len(vecA) != 512 or len(vecB) != 512:
+
+    try:
+        arrA = np.asarray(vecA, dtype=np.float32)
+        arrB = np.asarray(vecB, dtype=np.float32)
+    except (ValueError, TypeError):
         return None
 
-    arrA = np.asarray(vecA, dtype=np.float32)
-    arrB = np.asarray(vecB, dtype=np.float32)
+    if arrA.shape != (512,) or arrB.shape != (512,):
+        return None
 
     if not np.all(np.isfinite(arrA)) or not np.all(np.isfinite(arrB)):
         return None
+
+    normA = float(np.linalg.norm(arrA))
+    normB = float(np.linalg.norm(arrB))
+    if normA < 1e-6 or normB < 1e-6:
+        return None
+
+    if abs(normA - 1.0) > 1e-3:
+        arrA = arrA / normA
+    if abs(normB - 1.0) > 1e-3:
+        arrB = arrB / normB
 
     dot_val = float(np.dot(arrA, arrB))
     return round(max(-1.0, min(1.0, dot_val)), 4)
@@ -248,6 +272,9 @@ def compute_fusion_score(
     weight_total += weight_class
     evidence_used.append("class")
 
+    if reid_sim is None and plate_match is None:
+        return 0.0, ["class"]
+
     if weight_total <= 0.0:
         return 0.0, evidence_used
 
@@ -270,22 +297,26 @@ class CrossCameraMatcher:
         weight_reid: float = WEIGHT_REID,
         weight_plate: float = WEIGHT_PLATE,
         weight_class: float = WEIGHT_CLASS,
+        min_reid_for_accept: float = 0.65,
     ):
         self.match_threshold = float(match_threshold)
         self.weight_reid = float(weight_reid)
         self.weight_plate = float(weight_plate)
         self.weight_class = float(weight_class)
+        self.min_reid_for_accept = float(min_reid_for_accept)
 
     def compare_pair(
         self,
         obs_a: CameraVehicleObservation,
         obs_b: CameraVehicleObservation,
+        directed: bool = False,
     ) -> MatchExplanation:
         """
         Executes a pairwise comparison between two observations:
         - Strict same-camera rejection
-        - Temporal sequencing check: obs_a must precede obs_b
-        - Strong class conflict rejection
+        - Optional directed temporal ordering check when direction & timestamps exist
+        - Requires valid identity-bearing evidence (reid and/or plate; never class-only)
+        - Strong class/plate conflict rejection and Re-ID acceptance floor
         """
         # 1. Same-Camera Prohibition
         if obs_a.camera_id == obs_b.camera_id:
@@ -301,6 +332,8 @@ class CrossCameraMatcher:
                 match_score=0.0,
                 threshold=self.match_threshold,
                 matched=False,
+                decision="REJECT",
+                rejection_reason="same_camera_prohibition",
             )
 
         # 2. Compute Modality Evidences
@@ -319,27 +352,55 @@ class CrossCameraMatcher:
             obs_b.vehicle_class,
         )
 
-        # 3. Calculate Normalized Fusion Score
-        score, evidence_used = compute_fusion_score(
-            reid_sim=reid_sim,
-            plate_match=plate_m,
-            class_match=class_m,
-            weight_reid=self.weight_reid,
-            weight_plate=self.weight_plate,
-            weight_class=self.weight_class,
-        )
+        has_identity_evidence = (reid_sim is not None) or (plate_m is not None)
+
+        # 3. Calculate Normalized Fusion Score (never inflate missing evidence to 1.0)
+        if has_identity_evidence:
+            score, evidence_used = compute_fusion_score(
+                reid_sim=reid_sim,
+                plate_match=plate_m,
+                class_match=class_m,
+                weight_reid=self.weight_reid,
+                weight_plate=self.weight_plate,
+                weight_class=self.weight_class,
+            )
+        else:
+            score = 0.0
+            evidence_used = ["class"]
+
+        last_a = _finite_timestamp(obs_a.last_seen_timestamp)
+        first_b = _finite_timestamp(obs_b.first_seen_timestamp)
+        time_delta = round(first_b - last_a, 2) if (last_a is not None and first_b is not None) else None
 
         # 4. False-Match Protection Rules
-        matched = (score >= self.match_threshold)
+        matched = True
+        decision = "ACCEPT"
+        reason: Optional[str] = None
 
-        # Protection A: Reject if vehicle classes strongly conflict and plate is missing or conflicting
-        if class_m == 0.0:
-            if plate_m is None or plate_m == 0.0:
-                matched = False
-
-        # Protection B: Reject if plate matches conflicting string (plate_match == 0.0)
         if plate_m == 0.0:
             matched = False
+            decision = "REJECT"
+            reason = "conflicting_plates"
+        elif class_m == 0.0 and plate_m != 1.0:
+            matched = False
+            decision = "REJECT"
+            reason = f"incompatible_classes_{obs_a.vehicle_class}_vs_{obs_b.vehicle_class}"
+        elif directed and last_a is not None and first_b is not None and first_b < last_a:
+            matched = False
+            decision = "REJECT"
+            reason = f"impossible_temporal_order_delta_{time_delta}s"
+        elif not has_identity_evidence:
+            matched = False
+            decision = "REJECT"
+            reason = "insufficient_identity_evidence_class_only"
+        elif score < self.match_threshold:
+            matched = False
+            decision = "REJECT"
+            reason = f"score_{score}_below_match_threshold"
+        elif reid_sim is not None and reid_sim < self.min_reid_for_accept and plate_m != 1.0:
+            matched = False
+            decision = "REJECT"
+            reason = f"reid_similarity_{reid_sim}_below_accept_floor_{self.min_reid_for_accept}"
 
         return MatchExplanation(
             camera_a=obs_a.camera_id,
@@ -353,6 +414,9 @@ class CrossCameraMatcher:
             match_score=score,
             threshold=self.match_threshold,
             matched=matched,
+            decision=decision,
+            rejection_reason=reason,
+            time_delta_seconds=time_delta,
         )
 
     def resolve_global_identities(
@@ -386,7 +450,7 @@ class CrossCameraMatcher:
                 if obs_a.last_seen_frame >= obs_b.first_seen_frame:
                     continue
 
-                expl = self.compare_pair(obs_a, obs_b)
+                expl = self.compare_pair(obs_a, obs_b, directed=True)
                 all_explanations.append(expl)
 
         # 2. Chronological Global ID Assignment with Camera Exclusivity
@@ -415,7 +479,7 @@ class CrossCameraMatcher:
                     if prev_full is None or prev_full.last_seen_frame >= curr_obs.first_seen_frame:
                         continue
 
-                    expl = self.compare_pair(prev_full, curr_obs)
+                    expl = self.compare_pair(prev_full, curr_obs, directed=True)
                     if expl.matched and expl.match_score > best_match_score:
                         best_match_score = expl.match_score
                         best_match_entity = entity

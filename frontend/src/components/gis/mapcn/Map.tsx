@@ -116,6 +116,11 @@ export const Map = forwardRef<MapRef, MapProps>(function Map(
   const onMapClickRef = useRef(onMapClick);
   onMapClickRef.current = onMapClick;
 
+  const currentProjectionRef = useRef<'globe' | 'mercator'>(currentProjection);
+  currentProjectionRef.current = currentProjection;
+
+  const prevStyleRef = useRef<MapStyleOption | undefined>(undefined);
+
   const resolvedStyle = useMemo(() => {
     if (styles) {
       return theme === 'dark' ? (styles.dark || styles.light) : styles.light;
@@ -168,10 +173,10 @@ export const Map = forwardRef<MapRef, MapProps>(function Map(
 
     const onStyleLoad = () => {
       setIsStyleLoaded(true);
-      // Ensure projection is set after style loads
+      // Ensure projection is preserved after style loads
       if (typeof (map as any).setProjection === 'function') {
         try {
-          (map as any).setProjection({ type: currentProjection });
+          (map as any).setProjection({ type: currentProjectionRef.current });
         } catch (_) {}
       }
     };
@@ -223,10 +228,18 @@ export const Map = forwardRef<MapRef, MapProps>(function Map(
     };
   }, []);
 
-  // Update style if resolvedStyle changes after mount
+  // Update style if resolvedStyle changes after mount (avoid redundant initial setStyle
+  // and reset isStyleLoaded so MapRoute re-attaches layers after the new style loads).
   useEffect(() => {
     if (!mapInstance || !resolvedStyle) return;
+    if (prevStyleRef.current === undefined) {
+      prevStyleRef.current = resolvedStyle;
+      return;
+    }
+    if (prevStyleRef.current === resolvedStyle) return;
+    prevStyleRef.current = resolvedStyle;
     try {
+      setIsStyleLoaded(false);
       mapInstance.setStyle(resolvedStyle, { diff: false });
     } catch (e) {
       console.warn('Error updating map style:', e);

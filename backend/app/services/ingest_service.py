@@ -11,6 +11,7 @@ from typing import List, Optional, Dict, Any, Tuple
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from app.models.entities import (
     Camera,
     GlobalVehicle,
@@ -239,21 +240,88 @@ def _sync_license_plate(
     db.flush()
 
 
-def ingest_tracks(db: Session, camera_id: str, tracks: List[VehicleTrackInput], commit: bool = True) -> int:
-    """Ingest a batch of vehicle tracks observed at a camera node."""
+def _apply_track_update(db: Session, obs: VehicleObservation, t: VehicleTrackInput, resolved_gv_id: Optional[str]) -> None:
+    obs.vehicle_class = t.vehicle_class
+    has_incoming_plate = bool(t.plate_text and t.plate_text.strip())
+    if has_incoming_plate:
+        existing_reliable = is_reliable_plate(
+            plate_text=obs.plate_text,
+            plate_status=obs.plate_status,
+            plate_confidence=obs.plate_confidence,
+            best_ocr_confidence=obs.best_ocr_confidence,
+            valid_observation_count=obs.valid_observation_count,
+        ) if obs.plate_text else False
+
+        if not obs.plate_text or (resolved_gv_id is not None) or not existing_reliable:
+            obs.plate_text = t.plate_text.strip()
+            obs.plate_status = t.plate_status or "unknown"
+            obs.plate_confidence = t.plate_confidence
+            obs.best_ocr_confidence = t.best_ocr_confidence
+    elif not obs.plate_text:
+        obs.plate_status = t.plate_status or "unknown"
+        obs.plate_confidence = t.plate_confidence
+
+    obs.observation_count = t.observation_count or obs.observation_count or 0
+    obs.valid_observation_count = t.valid_observation_count or obs.valid_observation_count or 0
+    obs.last_bbox = t.last_bbox or obs.last_bbox
+    obs.detector_confidence = t.detector_confidence or obs.detector_confidence
+    obs.first_seen_frame = t.first_seen_frame or obs.first_seen_frame
+    obs.last_seen_frame = t.last_seen_frame or obs.last_seen_frame
+
+    if resolved_gv_id:
+        obs.global_vehicle_id = resolved_gv_id
+    elif not obs.global_vehicle_id and obs.plate_text:
+        if is_reliable_plate(
+            plate_text=obs.plate_text,
+            plate_status=obs.plate_status,
+            plate_confidence=obs.plate_confidence,
+            best_ocr_confidence=obs.best_ocr_confidence,
+            valid_observation_count=obs.valid_observation_count,
+        ):
+            gv = _find_or_create_global_vehicle(
+                db=db,
+                plate_text=obs.plate_text,
+                vehicle_class=obs.vehicle_class or t.vehicle_class,
+                confidence=obs.best_ocr_confidence or obs.plate_confidence,
+            )
+            obs.global_vehicle_id = gv.global_vehicle_id
+
+
+def ingest_tracks(
+    db: Session,
+    camera_id: str,
+    tracks: List[VehicleTrackInput],
+    commit: bool = True,
+    job_id: Optional[str] = None,
+) -> int:
+    """
+    Ingest a batch of vehicle tracks observed at a camera node.
+    When job_id is provided, durability & concurrency idempotency are enforced
+    via DB uniqueness on (job_id, camera_id, track_id) WHERE job_id IS NOT NULL.
+    Legacy rows (job_id IS NULL) remain untouched and distinct.
+    """
     _ensure_camera_exists(db, camera_id)
     stored_count = 0
 
     for t in tracks:
-        # Check if observation for camera and track_id already exists
-        obs = db.execute(
-            select(VehicleObservation).where(
-                VehicleObservation.camera_id == camera_id,
-                VehicleObservation.track_id == t.track_id,
-            )
-        ).scalars().first()
+        if job_id is not None:
+            obs = db.execute(
+                select(VehicleObservation).where(
+                    VehicleObservation.job_id == job_id,
+                    VehicleObservation.camera_id == camera_id,
+                    VehicleObservation.track_id == t.track_id,
+                )
+            ).scalars().first()
+        else:
+            # Legacy single-stream upsert by (camera_id, track_id) for jobless rows only
+            obs = db.execute(
+                select(VehicleObservation).where(
+                    VehicleObservation.job_id.is_(None),
+                    VehicleObservation.camera_id == camera_id,
+                    VehicleObservation.track_id == t.track_id,
+                )
+            ).scalars().first()
 
-        # Evaluate plate reliability policy
         reliable = is_reliable_plate(
             plate_text=t.plate_text,
             plate_status=t.plate_status,
@@ -273,54 +341,10 @@ def ingest_tracks(db: Session, camera_id: str, tracks: List[VehicleTrackInput], 
             resolved_gv_id = gv.global_vehicle_id
 
         if obs:
-            obs.vehicle_class = t.vehicle_class
-            # Safe plate update: do not overwrite an existing valid plate with null, empty, or inferior uncertain text
-            has_incoming_plate = bool(t.plate_text and t.plate_text.strip())
-            if has_incoming_plate:
-                existing_reliable = is_reliable_plate(
-                    plate_text=obs.plate_text,
-                    plate_status=obs.plate_status,
-                    plate_confidence=obs.plate_confidence,
-                    best_ocr_confidence=obs.best_ocr_confidence,
-                    valid_observation_count=obs.valid_observation_count,
-                ) if obs.plate_text else False
-
-                if not obs.plate_text or reliable or not existing_reliable:
-                    obs.plate_text = t.plate_text.strip()
-                    obs.plate_status = t.plate_status or "unknown"
-                    obs.plate_confidence = t.plate_confidence
-                    obs.best_ocr_confidence = t.best_ocr_confidence
-            elif not obs.plate_text:
-                obs.plate_status = t.plate_status or "unknown"
-                obs.plate_confidence = t.plate_confidence
-
-            obs.observation_count = t.observation_count or obs.observation_count or 0
-            obs.valid_observation_count = t.valid_observation_count or obs.valid_observation_count or 0
-            obs.last_bbox = t.last_bbox or obs.last_bbox
-            obs.detector_confidence = t.detector_confidence or obs.detector_confidence
-            obs.first_seen_frame = t.first_seen_frame or obs.first_seen_frame
-            obs.last_seen_frame = t.last_seen_frame or obs.last_seen_frame
-
-            # Link or preserve GlobalVehicle association
-            if resolved_gv_id:
-                obs.global_vehicle_id = resolved_gv_id
-            elif not obs.global_vehicle_id and obs.plate_text:
-                if is_reliable_plate(
-                    plate_text=obs.plate_text,
-                    plate_status=obs.plate_status,
-                    plate_confidence=obs.plate_confidence,
-                    best_ocr_confidence=obs.best_ocr_confidence,
-                    valid_observation_count=obs.valid_observation_count,
-                ):
-                    gv = _find_or_create_global_vehicle(
-                        db=db,
-                        plate_text=obs.plate_text,
-                        vehicle_class=obs.vehicle_class or t.vehicle_class,
-                        confidence=obs.best_ocr_confidence or obs.plate_confidence,
-                    )
-                    obs.global_vehicle_id = gv.global_vehicle_id
+            _apply_track_update(db, obs, t, resolved_gv_id)
         else:
             obs = VehicleObservation(
+                job_id=job_id,
                 camera_id=camera_id,
                 track_id=t.track_id,
                 global_vehicle_id=resolved_gv_id,
@@ -336,7 +360,25 @@ def ingest_tracks(db: Session, camera_id: str, tracks: List[VehicleTrackInput], 
                 first_seen_frame=t.first_seen_frame,
                 last_seen_frame=t.last_seen_frame,
             )
-            db.add(obs)
+            if job_id is not None:
+                try:
+                    with db.begin_nested():
+                        db.add(obs)
+                        db.flush()
+                except IntegrityError:
+                    # Concurrent ingestion won the race on (job_id, camera_id, track_id); update existing row
+                    existing = db.execute(
+                        select(VehicleObservation).where(
+                            VehicleObservation.job_id == job_id,
+                            VehicleObservation.camera_id == camera_id,
+                            VehicleObservation.track_id == t.track_id,
+                        )
+                    ).scalars().first()
+                    if existing is None:
+                        raise
+                    _apply_track_update(db, existing, t, resolved_gv_id)
+            else:
+                db.add(obs)
 
         stored_count += 1
 
@@ -351,7 +393,11 @@ def ingest_tracks(db: Session, camera_id: str, tracks: List[VehicleTrackInput], 
             )
 
     if commit:
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
     else:
         db.flush()
     return stored_count
@@ -430,7 +476,11 @@ def ingest_matches(db: Session, matches: List[CrossCameraMatchInput], commit: bo
             db.add(trans)
 
     if commit:
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
     else:
         db.flush()
     return stored_count
@@ -488,7 +538,11 @@ def ingest_global_vehicles(db: Session, vehicles: List[GlobalVehicleInput], comm
             )
 
     if commit:
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
     else:
         db.flush()
     return stored_count
@@ -567,7 +621,11 @@ def ingest_trajectories(db: Session, trajectories: List[TrajectoryInput], commit
         stored_count += 1
 
     if commit:
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
     else:
         db.flush()
     return stored_count
@@ -614,7 +672,11 @@ def ingest_predictions(db: Session, predictions: List[RoutePredictionInput], com
         stored_count += 1
 
     if commit:
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
     else:
         db.flush()
     return stored_count

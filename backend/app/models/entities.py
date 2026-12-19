@@ -23,7 +23,8 @@ from sqlalchemy import (
     JSON,
     UniqueConstraint,
     Index,
-    func
+    func,
+    text,
 )
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from geoalchemy2 import Geometry
@@ -74,6 +75,7 @@ class VehicleObservation(Base):
     __tablename__ = "vehicle_observations"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    job_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
     camera_id: Mapped[str] = mapped_column(String(64), ForeignKey("cameras.id", ondelete="CASCADE"), nullable=False, index=True)
     track_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
     global_vehicle_id: Mapped[Optional[str]] = mapped_column(String(64), ForeignKey("global_vehicles.global_vehicle_id", ondelete="SET NULL"), nullable=True, index=True)
@@ -95,6 +97,15 @@ class VehicleObservation(Base):
 
     __table_args__ = (
         Index("ix_obs_camera_track", "camera_id", "track_id"),
+        Index(
+            "uq_obs_job_camera_track",
+            "job_id",
+            "camera_id",
+            "track_id",
+            unique=True,
+            postgresql_where=text("job_id IS NOT NULL"),
+            sqlite_where=text("job_id IS NOT NULL"),
+        ),
     )
 
 

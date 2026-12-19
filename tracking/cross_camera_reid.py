@@ -61,6 +61,44 @@ def clean_plate_text(text: Optional[str]) -> str:
     return cleaned
 
 
+def _finite_timestamp(ts: Any) -> Optional[float]:
+    """Returns finite float timestamp or None if missing/non-numeric/non-finite."""
+    if ts is None or isinstance(ts, bool) or not isinstance(ts, (int, float)):
+        return None
+    val = float(ts)
+    return val if math.isfinite(val) else None
+
+
+def evaluate_temporal_order(
+    obs_a: "CameraVehicleObservation",
+    obs_b: "CameraVehicleObservation",
+    directed: bool = False,
+) -> Tuple[Optional[float], Optional[str]]:
+    """
+    Computes directional time_delta_seconds (obs_b.first - obs_a.last) when comparable
+    timestamps exist, and checks temporal impossibility ONLY when source->target
+    direction is established (directed=True) and comparable timestamps are finite.
+    Unordered candidate pairs (directed=False) are never rejected solely for a
+    negative delta.
+    """
+    last_a = _finite_timestamp(obs_a.last_seen_timestamp)
+    first_b = _finite_timestamp(obs_b.first_seen_timestamp)
+    time_delta = round(first_b - last_a, 2) if (last_a is not None and first_b is not None) else None
+
+    if not directed:
+        return time_delta, None
+
+    if last_a is not None and first_b is not None and first_b < last_a:
+        return time_delta, f"impossible_temporal_order_delta_{time_delta}s"
+
+    first_a = _finite_timestamp(obs_a.first_seen_timestamp)
+    last_b = _finite_timestamp(obs_b.last_seen_timestamp)
+    if first_a is not None and last_b is not None and last_b < first_a:
+        return time_delta, "impossible_temporal_order_reversed"
+
+    return time_delta, None
+
+
 def compute_reid_cosine_similarity(
     vecA: Optional[Union[List[float], np.ndarray]],
     vecB: Optional[Union[List[float], np.ndarray]],
@@ -334,6 +372,9 @@ class MultiCameraVehicleMatcher:
         weight_total += self.weight_class
         evidence_used.append("class")
 
+        if reid_sim is None and plate_match is None:
+            return 0.0, ["class"]
+
         if weight_total <= 0.0:
             return 0.0, evidence_used
 
@@ -344,6 +385,7 @@ class MultiCameraVehicleMatcher:
         self,
         obs_a: CameraVehicleObservation,
         obs_b: CameraVehicleObservation,
+        directed: bool = False,
     ) -> CrossCameraMatch:
         """
         Executes a rigorous pairwise multi-modal comparison between two observations.
@@ -386,16 +428,16 @@ class MultiCameraVehicleMatcher:
             obs_a.vehicle_class, obs_b.vehicle_class
         )
 
+        has_identity_evidence = (reid_sim is not None) or (plate_match is not None)
+
         score, evidence_used = self.compute_fusion_score(
             reid_sim=reid_sim,
             plate_match=plate_match,
             class_score=class_score,
         )
 
-        # Compute timestamp difference if available
-        time_delta = None
-        if obs_a.last_seen_timestamp is not None and obs_b.first_seen_timestamp is not None:
-            time_delta = round(float(obs_b.first_seen_timestamp - obs_a.last_seen_timestamp), 2)
+        # Compute timestamp difference and validate directed temporal order if established
+        time_delta, temporal_rejection = evaluate_temporal_order(obs_a, obs_b, directed=directed)
 
         # 3. Decision Rules & Hard Contradiction Guards
         # Guard A: Hard Rejection on Conflicting Reliable Plates
@@ -440,7 +482,49 @@ class MultiCameraVehicleMatcher:
                 time_delta_seconds=time_delta,
             )
 
-        # Guard C: Threshold Decisions
+        # Guard C: Impossible Temporal Ordering (only when directed=True & timestamps comparable)
+        if temporal_rejection is not None:
+            return CrossCameraMatch(
+                camera_a=obs_a.camera_id,
+                track_a=obs_a.track_id,
+                camera_b=obs_b.camera_id,
+                track_b=obs_b.track_id,
+                compound_a=compound_a,
+                compound_b=compound_b,
+                reid_similarity=reid_sim,
+                plate_match=plate_match,
+                class_match=class_score,
+                available_evidence=evidence_used,
+                match_score=score,
+                threshold=self.accept_threshold,
+                matched=False,
+                decision="REJECT",
+                rejection_reason=temporal_rejection,
+                time_delta_seconds=time_delta,
+            )
+
+        # Guard D: Require at least one identity-bearing modality (reid or plate)
+        if not has_identity_evidence:
+            return CrossCameraMatch(
+                camera_a=obs_a.camera_id,
+                track_a=obs_a.track_id,
+                camera_b=obs_b.camera_id,
+                track_b=obs_b.track_id,
+                compound_a=compound_a,
+                compound_b=compound_b,
+                reid_similarity=None,
+                plate_match=None,
+                class_match=class_score,
+                available_evidence=evidence_used,
+                match_score=0.0,
+                threshold=self.accept_threshold,
+                matched=False,
+                decision="REJECT",
+                rejection_reason="insufficient_identity_evidence_class_only",
+                time_delta_seconds=time_delta,
+            )
+
+        # Guard E: Threshold Decisions
         if score >= self.accept_threshold:
             # For acceptance: If visual Re-ID is present, ensure it meets min_reid_for_accept or plate matches exactly
             if reid_sim is not None and reid_sim < self.min_reid_for_accept and plate_match is not True:

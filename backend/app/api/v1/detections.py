@@ -49,7 +49,7 @@ def ingest_all(payload: UnifiedAIIngestPayload, db: Session = Depends(get_db)):
 def ingest_camera_tracks(payload: CameraTracksIngest, db: Session = Depends(get_db)):
     """Ingest confirmed Vehicle Track JSON outputs for a given camera."""
     try:
-        count = ingest_tracks(db, payload.camera_id, payload.tracks)
+        count = ingest_tracks(db, payload.camera_id, payload.tracks, job_id=payload.job_id)
         return IngestResponse(
             success=True,
             message=f"Ingested {count} tracks for camera {payload.camera_id}",

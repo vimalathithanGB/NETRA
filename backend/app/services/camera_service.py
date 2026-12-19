@@ -1,5 +1,6 @@
 """Camera management and GIS telemetry service."""
 from typing import List, Optional
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.models.entities import Camera
@@ -29,12 +30,12 @@ def _load_cameras_config() -> List[dict]:
                                 "latitude": float(cinfo["latitude"]),
                                 "longitude": float(cinfo["longitude"]),
                                 "status": "online",
-                                "last_detection": "14:30:00",
+                                "last_detection": None,
                                 "vehicle_count": 0,
                                 "location_name": cinfo.get("description", cinfo.get("road_name")),
                                 "road_name": cinfo.get("road_name"),
                                 "speed_limit_kmh": float(cinfo.get("speed_limit_kmh", 40.0)),
-                                "speed_avg": f"{cinfo.get('speed_limit_kmh', 40)} km/h",
+                                "speed_avg": None,
                                 "fps": 30,
                             })
                         return cams
@@ -114,35 +115,15 @@ def _format_camera_response(cam: Camera) -> CameraResponse:
 
 
 def get_all_cameras(db: Session) -> List[CameraResponse]:
-    """Return all surveillance cameras. If empty or DB unreachable, auto-seed or return standard nodes."""
+    """Return configured surveillance cameras from DB. Never auto-seeds on GET or fakes defaults on error."""
     try:
         cameras = db.execute(select(Camera).order_by(Camera.id)).scalars().all()
-        if not cameras:
-            seed_default_cameras(db)
-            cameras = db.execute(select(Camera).order_by(Camera.id)).scalars().all()
         return [_format_camera_response(c) for c in cameras]
-    except Exception:
-        return [
-            CameraResponse(
-                id=c["id"],
-                name=c["name"],
-                latitude=c["latitude"],
-                longitude=c["longitude"],
-                status=c.get("status", "online"),
-                lastDetection=c.get("last_detection", "14:30:00"),
-                vehicleCount=c.get("vehicle_count", 0),
-                locationName=c.get("location_name"),
-                speedAvg=c.get("speed_avg", "40 km/h"),
-                roadName=c.get("road_name"),
-                road_name=c.get("road_name"),
-                speedLimitKmh=c.get("speed_limit_kmh", 40.0),
-                speed_limit_kmh=c.get("speed_limit_kmh", 40.0),
-                fps=c.get("fps", 30),
-                city="Coimbatore",
-                state="Tamil Nadu",
-            )
-            for c in DEFAULT_CAMERAS
-        ]
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable while loading cameras.",
+        ) from exc
 
 
 def get_camera(db: Session, camera_id: str) -> Optional[Camera]:

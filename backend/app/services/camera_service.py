@@ -1,5 +1,6 @@
 """Camera management and GIS telemetry service."""
 from typing import List, Optional
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.models.entities import Camera
@@ -29,12 +30,12 @@ def _load_cameras_config() -> List[dict]:
                                 "latitude": float(cinfo["latitude"]),
                                 "longitude": float(cinfo["longitude"]),
                                 "status": "online",
-                                "last_detection": "14:30:00",
+                                "last_detection": None,
                                 "vehicle_count": 0,
                                 "location_name": cinfo.get("description", cinfo.get("road_name")),
                                 "road_name": cinfo.get("road_name"),
                                 "speed_limit_kmh": float(cinfo.get("speed_limit_kmh", 40.0)),
-                                "speed_avg": f"{cinfo.get('speed_limit_kmh', 40)} km/h",
+                                "speed_avg": None,
                                 "fps": 30,
                             })
                         return cams
@@ -114,12 +115,15 @@ def _format_camera_response(cam: Camera) -> CameraResponse:
 
 
 def get_all_cameras(db: Session) -> List[CameraResponse]:
-    """Return all surveillance cameras. If empty, auto-seed standard nodes."""
-    cameras = db.execute(select(Camera).order_by(Camera.id)).scalars().all()
-    if not cameras:
-        seed_default_cameras(db)
+    """Return configured surveillance cameras from DB. Never auto-seeds on GET or fakes defaults on error."""
+    try:
         cameras = db.execute(select(Camera).order_by(Camera.id)).scalars().all()
-    return [_format_camera_response(c) for c in cameras]
+        return [_format_camera_response(c) for c in cameras]
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable while loading cameras.",
+        ) from exc
 
 
 def get_camera(db: Session, camera_id: str) -> Optional[Camera]:
@@ -142,15 +146,15 @@ def create_or_update_camera(db: Session, camera_in: CameraCreate) -> CameraRespo
         cam.name = camera_in.name
         cam.latitude = camera_in.latitude
         cam.longitude = camera_in.longitude
-        cam.location_geom = wkt_geom
-        cam.status = camera_in.status
+        cam.location_geom = wkt_geom  # type: ignore[assignment]
+        cam.status = camera_in.status or "online"
         cam.location_name = loc_name
         cam.road_name = camera_in.road_name
         cam.speed_limit_kmh = camera_in.speed_limit_kmh
-        cam.fps = camera_in.fps
+        cam.fps = camera_in.fps if camera_in.fps is not None else 60
         cam.speed_avg = camera_in.speed_avg
         cam.last_detection = camera_in.last_detection
-        cam.vehicle_count = camera_in.vehicle_count
+        cam.vehicle_count = camera_in.vehicle_count if camera_in.vehicle_count is not None else 0
     else:
         cam = Camera(
             id=camera_in.id,

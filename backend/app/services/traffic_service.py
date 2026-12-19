@@ -1,7 +1,10 @@
 """Traffic status, ANPR captures, and alert events service."""
-from typing import List, Optional
+import uuid
+from datetime import datetime
+from typing import List, Optional, Tuple
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+from sqlalchemy import func, select
 from app.models.entities import LicensePlate, VehicleObservation, Camera, Alert, TrafficEvent
 from app.schemas.frontend import (
     TrafficZone,
@@ -182,95 +185,218 @@ def seed_default_traffic_events(db: Session) -> int:
 
 
 def get_traffic_events(db: Optional[Session] = None) -> TrafficEventsResponse:
-    """Return active traffic zones and incident telemetry from PostgreSQL or defaults."""
-    if db is not None:
-        events = db.execute(select(TrafficEvent).order_by(TrafficEvent.id)).scalars().all()
-        if not events:
-            seed_default_traffic_events(db)
-            events = db.execute(select(TrafficEvent).order_by(TrafficEvent.id)).scalars().all()
-
-        incidents = [
-            TrafficIncident(
-                id=e.id,
-                title=e.title,
-                severity=e.severity,
-                latitude=e.latitude if e.latitude is not None else 28.5355,
-                longitude=e.longitude if e.longitude is not None else 77.2410,
-                timestamp=e.timestamp_text or "14:05 IST",
-                corridor=e.corridor or "Arterial Corridor",
-                description=e.description or "",
-            )
-            for e in events
-        ]
-        return TrafficEventsResponse(
-            zones=DEFAULT_TRAFFIC_ZONES,
-            incidents=incidents,
+    """Return persisted traffic incident telemetry from PostgreSQL. Never auto-seeds or fakes on error."""
+    if db is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database session unavailable while loading traffic events.",
         )
 
+    try:
+        events = db.execute(select(TrafficEvent).order_by(TrafficEvent.id)).scalars().all()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable while loading traffic events.",
+        ) from exc
+
+    incidents = [
+        TrafficIncident(
+            id=e.id,
+            title=e.title,
+            severity=e.severity,
+            latitude=e.latitude if e.latitude is not None else 0.0,
+            longitude=e.longitude if e.longitude is not None else 0.0,
+            timestamp=e.timestamp_text or (e.created_at.strftime("%H:%M IST") if e.created_at else "Not available"),
+            corridor=e.corridor or "Not specified",
+            description=e.description or "",
+        )
+        for e in events
+    ]
     return TrafficEventsResponse(
-        zones=DEFAULT_TRAFFIC_ZONES,
-        incidents=DEFAULT_INCIDENTS,
+        zones=[],
+        incidents=incidents,
     )
 
 
-def get_recent_plate_captures(db: Session, limit: int = 100) -> List[PlateCaptureResponse]:
-    """Return recent ANPR OCR captures from the database."""
-    obs_list = db.execute(
-        select(VehicleObservation)
-        .where(VehicleObservation.plate_text.isnot(None))
-        .order_by(VehicleObservation.id.desc())
-        .limit(limit)
-    ).scalars().all()
+def get_recent_plate_captures(
+    db: Session,
+    limit: int = 100,
+    skip: int = 0,
+    search: Optional[str] = None,
+    camera_id: Optional[str] = None,
+    vehicle_class: Optional[str] = None,
+    status_filter: Optional[str] = None,
+    date_from: Optional[datetime] = None,
+    date_to: Optional[datetime] = None,
+) -> Tuple[List[PlateCaptureResponse], int]:
+    """Return recent ANPR OCR captures from the database with SQL filtering and explicit confidence provenance."""
+    try:
+        has_obs_plates = (
+            db.execute(
+                select(func.count(VehicleObservation.id)).where(
+                    VehicleObservation.plate_text.isnot(None)
+                )
+            ).scalar()
+            or 0
+        ) > 0
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable while loading plate captures.",
+        ) from exc
 
-    if not obs_list:
-        # Fallback to LicensePlate index
-        plates = db.execute(
-            select(LicensePlate)
-            .order_by(LicensePlate.id.desc())
-            .limit(limit)
-        ).scalars().all()
-        return [
+    if has_obs_plates:
+        obs_stmt = select(VehicleObservation).where(VehicleObservation.plate_text.isnot(None))
+        count_stmt = select(func.count(VehicleObservation.id)).where(VehicleObservation.plate_text.isnot(None))
+
+        if search and search.strip():
+            norm = search.strip().upper().replace(" ", "").replace("-", "")
+            norm_expr = func.upper(
+                func.replace(func.replace(func.coalesce(VehicleObservation.plate_text, ""), " ", ""), "-", "")
+            )
+            cond = norm_expr.contains(norm)
+            obs_stmt = obs_stmt.where(cond)
+            count_stmt = count_stmt.where(cond)
+
+        if camera_id and camera_id.strip():
+            cam = camera_id.strip()
+            obs_stmt = obs_stmt.where(VehicleObservation.camera_id == cam)
+            count_stmt = count_stmt.where(VehicleObservation.camera_id == cam)
+
+        if vehicle_class and vehicle_class.strip():
+            vclass = vehicle_class.strip().lower()
+            cond = func.lower(func.coalesce(VehicleObservation.vehicle_class, "")) == vclass
+            obs_stmt = obs_stmt.where(cond)
+            count_stmt = count_stmt.where(cond)
+
+        if status_filter and status_filter.strip():
+            st = status_filter.strip().lower()
+            if st in ("tentative", "stable"):
+                cond = VehicleObservation.plate_status == "stable"
+            else:
+                cond = func.coalesce(VehicleObservation.plate_status, "") != "stable"
+            obs_stmt = obs_stmt.where(cond)
+            count_stmt = count_stmt.where(cond)
+
+        if date_from is not None:
+            obs_stmt = obs_stmt.where(VehicleObservation.created_at >= date_from)
+            count_stmt = count_stmt.where(VehicleObservation.created_at >= date_from)
+
+        if date_to is not None:
+            obs_stmt = obs_stmt.where(VehicleObservation.created_at <= date_to)
+            count_stmt = count_stmt.where(VehicleObservation.created_at <= date_to)
+
+        total = int(db.execute(count_stmt).scalar() or 0)
+        obs_list = (
+            db.execute(
+                obs_stmt.order_by(VehicleObservation.id.desc()).offset(skip).limit(limit)
+            )
+            .scalars()
+            .all()
+        )
+        results: List[PlateCaptureResponse] = []
+        for o in obs_list:
+            raw_conf = o.best_ocr_confidence if o.best_ocr_confidence is not None else o.plate_confidence
+            results.append(
+                PlateCaptureResponse(
+                    id=o.id,
+                    plate=o.plate_text or "UNKNOWN",
+                    type=o.vehicle_class,
+                    camId=o.camera_id,
+                    timestamp=o.created_at.strftime("%H:%M:%S") if o.created_at else None,
+                    confidence=str(raw_conf) if raw_conf is not None else None,
+                    ocr_confidence=None,
+                    raw_confidence=raw_conf,
+                    confidence_scale="unverified" if raw_conf is not None else "unavailable",
+                    status="Tentative" if o.plate_status == "stable" else "Review",
+                )
+            )
+        return results, total
+
+    plate_stmt = select(LicensePlate)
+    plate_count_stmt = select(func.count(LicensePlate.id))
+    if search and search.strip():
+        norm = search.strip().upper().replace(" ", "").replace("-", "")
+        norm_expr = func.upper(
+            func.replace(func.replace(func.coalesce(LicensePlate.plate_text, ""), " ", ""), "-", "")
+        )
+        cond = norm_expr.contains(norm)
+        plate_stmt = plate_stmt.where(cond)
+        plate_count_stmt = plate_count_stmt.where(cond)
+
+    if camera_id and camera_id.strip():
+        cam = camera_id.strip()
+        plate_stmt = plate_stmt.where(LicensePlate.last_camera_id == cam)
+        plate_count_stmt = plate_count_stmt.where(LicensePlate.last_camera_id == cam)
+
+    if vehicle_class and vehicle_class.strip():
+        vclass = vehicle_class.strip().lower()
+        cond = func.lower(func.coalesce(LicensePlate.vehicle_class, "")) == vclass
+        plate_stmt = plate_stmt.where(cond)
+        plate_count_stmt = plate_count_stmt.where(cond)
+
+    if status_filter and status_filter.strip():
+        st = status_filter.strip().lower()
+        if st in ("tentative", "stable"):
+            cond = LicensePlate.plate_status == "stable"
+        else:
+            cond = func.coalesce(LicensePlate.plate_status, "") != "stable"
+        plate_stmt = plate_stmt.where(cond)
+        plate_count_stmt = plate_count_stmt.where(cond)
+
+    if date_from is not None:
+        plate_stmt = plate_stmt.where(LicensePlate.last_seen_timestamp >= date_from)
+        plate_count_stmt = plate_count_stmt.where(LicensePlate.last_seen_timestamp >= date_from)
+
+    if date_to is not None:
+        plate_stmt = plate_stmt.where(LicensePlate.last_seen_timestamp <= date_to)
+        plate_count_stmt = plate_count_stmt.where(LicensePlate.last_seen_timestamp <= date_to)
+
+    total = int(db.execute(plate_count_stmt).scalar() or 0)
+    plates = (
+        db.execute(plate_stmt.order_by(LicensePlate.id.desc()).offset(skip).limit(limit))
+        .scalars()
+        .all()
+    )
+    return (
+        [
             PlateCaptureResponse(
                 id=p.id,
                 plate=p.plate_text,
                 type=p.vehicle_class or "Vehicle",
-                camId=p.last_camera_id or "CAM-001",
-                timestamp=p.last_seen_timestamp.strftime("%H:%M:%S") if p.last_seen_timestamp else "14:22:00",
-                confidence=f"{p.confidence:.1f}%" if p.confidence else "98.5%",
-                status="Verified" if p.plate_status == "stable" else "Review",
+                camId=p.last_camera_id or "Unknown",
+                timestamp=p.last_seen_timestamp.strftime("%H:%M:%S") if p.last_seen_timestamp else None,
+                confidence=str(p.confidence) if p.confidence is not None else None,
+                ocr_confidence=None,
+                raw_confidence=p.confidence,
+                confidence_scale="unverified" if p.confidence is not None else "unavailable",
+                status="Tentative" if p.plate_status == "stable" else "Review",
             )
             for p in plates
-        ]
-
-    return [
-        PlateCaptureResponse(
-            id=o.id,
-            plate=o.plate_text or "UNKNOWN",
-            type=o.vehicle_class,
-            camId=o.camera_id,
-            timestamp=o.created_at.strftime("%H:%M:%S") if o.created_at else "14:22:00",
-            confidence=f"{(o.best_ocr_confidence or o.plate_confidence or 98.0):.1f}%",
-            status="Verified" if o.plate_status == "stable" else "Review",
-        )
-        for o in obs_list
-    ]
+        ],
+        total,
+    )
 
 
 def get_active_alerts(db: Session) -> List[AlertResponse]:
     """Return active traffic violations and critical enforcement alerts from PostgreSQL."""
-    alerts = db.execute(select(Alert).order_by(Alert.id)).scalars().all()
-    if not alerts:
-        seed_default_alerts(db)
+    try:
         alerts = db.execute(select(Alert).order_by(Alert.id)).scalars().all()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable while loading alerts.",
+        ) from exc
 
     return [
         AlertResponse(
             id=a.id,
             type=a.alert_type,
             plate=a.plate_text or "UNKNOWN",
-            location=a.location_text or "Smart Surveillance Corridor",
+            location=a.location_text or "Not specified",
             severity=a.severity,
-            time=a.timestamp_text or (a.created_at.strftime("%H:%M IST") if a.created_at else "14:20 IST"),
+            time=a.timestamp_text or (a.created_at.strftime("%H:%M IST") if a.created_at else "Not available"),
             status=a.status,
         )
         for a in alerts
@@ -279,7 +405,12 @@ def get_active_alerts(db: Session) -> List[AlertResponse]:
 
 def create_alert(db: Session, alert_in: AlertCreate) -> AlertResponse:
     """Create a new persistent alert in PostgreSQL."""
-    alert_id = alert_in.id or f"ALT-{int(db.scalar(select(Alert.id).count()) or 0) + 901}"
+    alert_id = (alert_in.id or "").strip() or f"ALT-{uuid.uuid4().hex[:10].upper()}"
+    if db.get(Alert, alert_id) is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Alert '{alert_id}' already exists.",
+        )
     record = Alert(
         id=alert_id,
         alert_type=alert_in.alert_type,
@@ -308,7 +439,12 @@ def create_alert(db: Session, alert_in: AlertCreate) -> AlertResponse:
 
 def create_traffic_incident(db: Session, inc_in: TrafficIncidentCreate) -> TrafficIncident:
     """Create a new persistent traffic incident in PostgreSQL."""
-    inc_id = inc_in.id or f"INC-{int(db.scalar(select(TrafficEvent.id).count()) or 0) + 7801}"
+    inc_id = (inc_in.id or "").strip() or f"INC-{uuid.uuid4().hex[:10].upper()}"
+    if db.get(TrafficEvent, inc_id) is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Traffic incident '{inc_id}' already exists.",
+        )
     wkt_geom = f"SRID=4326;POINT({inc_in.longitude or 77.2100} {inc_in.latitude or 28.5672})"
     record = TrafficEvent(
         id=inc_id,

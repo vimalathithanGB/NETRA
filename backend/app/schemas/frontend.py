@@ -46,27 +46,34 @@ class CameraResponse(BaseModel):
 
 
 class VehicleDetectionResponse(BaseModel):
-    """Detection item in vehicle trajectory consumed by TrackingPage.jsx."""
+    """Detection item in vehicle trajectory."""
     cameraId: str
     cameraName: Optional[str] = None
     latitude: float
     longitude: float
-    timestamp: str
+    timestamp: Optional[str] = None
     plate: str
     vehicleType: str
-    confidence: float
+    confidence: Optional[float] = None
+    confidence_scale: str = "unavailable"
     direction: Optional[str] = None
     speed: Optional[str] = None
+    speed_is_estimated: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 
 
 class VehicleTrajectoryResponse(BaseModel):
-    """Trajectory schema shaped exactly as consumed by TrackingPage.jsx."""
+    """Trajectory schema."""
     plate: str
     status: Optional[str] = "Active Track"
-    totalDistanceKm: Optional[float] = 0.0
-    avgSpeedKmH: Optional[float] = 0.0
+    totalDistanceKm: Optional[float] = None
+    avgSpeedKmH: Optional[float] = None
+    speed_is_estimated: bool = False
+    storage_source: str = "database"
+    data_origin: str = "unknown"  # "real" | "simulated" | "mixed" | "unknown"
+    is_simulated: Optional[bool] = None
+    provenance: str = "unknown"
     detections: List[VehicleDetectionResponse] = []
 
     model_config = ConfigDict(from_attributes=True)
@@ -110,13 +117,16 @@ class TrafficEventsResponse(BaseModel):
 
 
 class PlateCaptureResponse(BaseModel):
-    """ANPR capture item consumed by AnprPage.jsx."""
+    """ANPR capture item with explicit confidence scale provenance."""
     id: int
     plate: str
     type: str
     camId: str
-    timestamp: str
-    confidence: str
+    timestamp: Optional[str] = None
+    confidence: Optional[str] = None
+    ocr_confidence: Optional[float] = Field(None, ge=0.0, le=1.0)
+    raw_confidence: Optional[float] = None
+    confidence_scale: str = "unverified"
     status: str
 
     model_config = ConfigDict(from_attributes=True)

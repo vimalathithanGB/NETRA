@@ -75,7 +75,7 @@ def clean_plate_text(raw_text: Optional[str]) -> str:
     """
     if not raw_text:
         return ""
-    text = str(raw_text).upper().strip()
+    text = raw_text.upper().strip()
     return re.sub(r"[^A-Z0-9]", "", text)
 
 
@@ -249,14 +249,14 @@ class LicensePlateOCR:
             lang: Language dictionary for PaddleOCR. Default 'en'.
         """
         self.confidence_threshold = float(confidence_threshold)
-        self.target_height = int(target_height)
+        self.target_height = target_height
         self.padding_ratio = float(padding_ratio)
-        self.enable_clahe = bool(enable_clahe)
+        self.enable_clahe = enable_clahe
         self.clahe_clip_limit = float(clahe_clip_limit)
         self.clahe_grid_size = clahe_grid_size
-        self.enable_fallback = bool(enable_fallback)
-        self.use_gpu = bool(use_gpu)
-        self.lang = str(lang)
+        self.enable_fallback = enable_fallback
+        self.use_gpu = use_gpu
+        self.lang = lang
 
         # Lazy/Direct initialization of PaddleOCR
         self._ocr_engine = None
@@ -300,8 +300,8 @@ class LicensePlateOCR:
         h, w = crop.shape[:2]
 
         # 1. 8% Border Padding
-        pad_y = max(1, int(round(h * self.padding_ratio)))
-        pad_x = max(1, int(round(w * self.padding_ratio)))
+        pad_y = max(1, round(h * self.padding_ratio))
+        pad_x = max(1, round(w * self.padding_ratio))
         padded = cv2.copyMakeBorder(
             crop, pad_y, pad_y, pad_x, pad_x,
             borderType=cv2.BORDER_REPLICATE
@@ -310,7 +310,7 @@ class LicensePlateOCR:
         # 2. Aspect-Preserved Resizing to Target Height
         ph, pw = padded.shape[:2]
         scale = self.target_height / float(ph)
-        target_width = max(16, int(round(pw * scale)))
+        target_width = max(16, round(pw * scale))
         resized = cv2.resize(
             padded,
             (target_width, self.target_height),
@@ -386,7 +386,7 @@ class LicensePlateOCR:
             }
 
         # Step 1: Preprocessed Crop Recognition
-        preprocessed = self.preprocess(crop)
+        preprocessed = self.preprocess(crop)  # type: ignore[arg-type]
         prep_raw, prep_conf = self._recognize_single(preprocessed)
         prep_clean = clean_plate_text(prep_raw)
         prep_text, prep_valid = disambiguate_indian_plate(prep_clean)
@@ -408,7 +408,7 @@ class LicensePlateOCR:
             )
 
             if needs_fallback:
-                raw_raw, raw_conf = self._recognize_single(crop)
+                raw_raw, raw_conf = self._recognize_single(crop)  # type: ignore[arg-type]
                 raw_clean = clean_plate_text(raw_raw)
                 raw_text, raw_valid = disambiguate_indian_plate(raw_clean)
 
@@ -430,7 +430,7 @@ class LicensePlateOCR:
             "text": best_text,
             "confidence": round(float(best_conf), 4),
             "raw_text": best_raw,
-            "valid_format": bool(best_valid and best_conf >= self.confidence_threshold),
+            "valid_format": best_valid and best_conf >= self.confidence_threshold,
         }
 
     def __call__(self, crop: Optional[np.ndarray]) -> Dict[str, Any]:

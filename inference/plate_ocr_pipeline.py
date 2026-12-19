@@ -140,7 +140,7 @@ class PlateOCRPipeline:
 
         # Stage 1: Plate Detection (YOLO)
         t_det_start = time.perf_counter()
-        det_results = self.detector.predict(
+        det_results: Any = self.detector.predict(
             source=image,
             conf=self.detector_conf,
             device=self.device,
@@ -152,7 +152,8 @@ class PlateOCRPipeline:
         plate_records: List[Dict[str, Any]] = []
         total_ocr_time_ms = 0.0
 
-        boxes = det_results[0].boxes if len(det_results) > 0 else []
+        det_list: List[Any] = list(det_results)
+        boxes = det_list[0].boxes if len(det_list) > 0 else []
 
         for box in boxes:
             xyxy = box.xyxy[0].cpu().numpy().astype(int)
@@ -283,7 +284,7 @@ class PlateOCRPipeline:
             raise ValueError(f"Could not load image: {image_path}")
 
         result = self.predict_image(image)
-        result["image_path"] = str(image_path)
+        result["image_path"] = image_path
 
         # Annotate
         annotated = self.annotate_image(image, result["plates"])

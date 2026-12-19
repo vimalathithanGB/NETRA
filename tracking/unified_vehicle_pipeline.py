@@ -58,6 +58,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from ocr.license_plate_ocr import LicensePlateOCR
 from reid.vehicle_reid import VehicleReIDExtractor
+from tracking.vehicle_cropper import VehicleEvidenceCropper
+from tracking.plate_cropper import PlateEvidenceCropper
+from tracking.plate_vehicle_associator import PlateVehicleAssociator
+from tracking.vlm_analyzer import Florence2VLMAnalyzer, DEFAULT_FLORENCE2_MODEL_PATH
+from tracking.incident_detector import CollisionCandidateDetector
 
 # Configure module logger
 logger = logging.getLogger("NETRA.UnifiedPipeline")
@@ -106,6 +111,14 @@ def compute_box_iou(boxA: Tuple[int, int, int, int], boxB: Tuple[int, int, int, 
 
 
 @dataclass
+class VehicleClassObservation:
+    """Single vehicle class detection observation recorded for a vehicle track (Checkpoint 10-B)."""
+    frame_idx: int
+    class_name: str
+    confidence: float
+
+
+@dataclass
 class OCRObservation:
     """Single OCR observation recorded for a vehicle track."""
     frame_idx: int
@@ -121,16 +134,37 @@ class UnifiedVehicleTrack:
     - ByteTrack local identity & temporal lifecycle
     - OSNet-AIN appearance embeddings & representative vector
     - License plate observations & temporal confidence-weighted voting
+    - Vehicle class observations & temporal confidence-weighted aggregation (Checkpoint 10-B)
     """
 
-    def __init__(self, track_id: int, vehicle_class: str, first_seen_frame: int):
-        self.track_id: int = int(track_id)
-        self.vehicle_class: str = str(vehicle_class)
-        self.first_seen_frame: int = int(first_seen_frame)
-        self.last_seen_frame: int = int(first_seen_frame)
+    def __init__(
+        self,
+        track_id: int,
+        vehicle_class: str,
+        first_seen_frame: int,
+        class_history_len: int = 50,
+        min_class_observations: int = 3,
+        min_class_stability: float = 0.60,
+        class_hysteresis: float = 1.05,
+    ):
+        self.track_id: int = track_id
+        self.vehicle_class: str = vehicle_class.strip()
+        self.first_seen_frame: int = first_seen_frame
+        self.last_seen_frame: int = first_seen_frame
         self.last_bbox: Tuple[int, int, int, int] = (0, 0, 0, 0)
         self.last_plate_bbox: Optional[Tuple[int, int, int, int]] = None
         self.last_detector_conf: float = 0.0
+
+        # Class Evidence History & Stability Tracking (Checkpoint 10-B)
+        self.class_history_len: int = class_history_len
+        self.min_class_observations: int = min_class_observations
+        self.min_class_stability: float = float(min_class_stability)
+        self.class_hysteresis: float = float(class_hysteresis)
+        self.class_observations: deque = deque(maxlen=self.class_history_len)
+        self.raw_class: str = self.vehicle_class
+        self.class_status: str = "tentative"
+        self.class_confidence: float = 1.0
+        self.class_switches: int = 0
 
         # Sampling throttles
         self.last_ocr_frame: int = -999
@@ -153,6 +187,133 @@ class UnifiedVehicleTrack:
     def frame_count(self) -> int:
         """Total frame duration over which the vehicle was visible."""
         return max(1, self.last_seen_frame - self.first_seen_frame + 1)
+
+    # -------------------------------------------------------------------------
+    # Vehicle Class Temporal Aggregation (Checkpoint 10-B)
+    # -------------------------------------------------------------------------
+
+    def add_class_observation(
+        self,
+        class_name: Optional[str],
+        confidence: float,
+        frame_idx: int,
+    ) -> bool:
+        """
+        Records a vehicle class detection observation and updates the temporally aggregated class.
+
+        Args:
+            class_name: Predicted class label from detector (e.g. 'car', 'bus', 'truck').
+            confidence: Detector confidence score in range (0.0, 1.0].
+            frame_idx: Video frame index of observation.
+
+        Returns:
+            True if the observation was valid and recorded; False otherwise.
+        """
+        if not class_name or not isinstance(class_name, str):
+            return False
+        class_str = class_name.strip()
+        if not class_str:
+            return False
+
+        try:
+            conf = float(confidence)
+        except (ValueError, TypeError):
+            return False
+
+        # Reject non-positive or non-finite confidence
+        if not np.isfinite(conf) or conf <= 0.0:
+            return False
+
+        # Clamp confidence to [0.0, 1.0]
+        conf = max(0.0, min(1.0, conf))
+
+        self.raw_class = class_str
+        self.class_observations.append(
+            VehicleClassObservation(
+                frame_idx=frame_idx,
+                class_name=class_str,
+                confidence=conf,
+            )
+        )
+
+        self._update_class_aggregation()
+        return True
+
+    def _update_class_aggregation(self) -> None:
+        """
+        Performs confidence-weighted temporal voting over the bounded history of observations.
+        Applies hysteresis to prevent switching due to isolated noisy detections.
+        """
+        if not self.class_observations:
+            return
+
+        vote_weights: Dict[str, float] = defaultdict(float)
+        vote_counts: Dict[str, int] = defaultdict(int)
+
+        for obs in self.class_observations:
+            vote_weights[obs.class_name] += obs.confidence
+            vote_counts[obs.class_name] += 1
+
+        total_weight = sum(vote_weights.values())
+        if total_weight <= 0.0:
+            return
+
+        # Find candidate with highest accumulated confidence weight
+        winning_candidate = max(vote_weights.keys(), key=lambda k: (vote_weights[k], vote_counts[k]))
+        candidate_weight = vote_weights[winning_candidate]
+        incumbent_class = self.vehicle_class
+
+        # Determine whether to switch class (with hysteresis)
+        if incumbent_class and incumbent_class in vote_weights:
+            incumbent_weight = vote_weights[incumbent_class]
+            # Require challenger to strictly exceed incumbent by hysteresis margin
+            if winning_candidate != incumbent_class:
+                if candidate_weight > incumbent_weight * self.class_hysteresis:
+                    self.vehicle_class = winning_candidate
+                    self.class_switches += 1
+                else:
+                    winning_candidate = incumbent_class
+        else:
+            # First assignment or incumbent is no longer present in history window
+            if incumbent_class != winning_candidate:
+                if len(self.class_observations) > 1:
+                    self.class_switches += 1
+                self.vehicle_class = winning_candidate
+
+        # Consensus support: proportion of total evidence in window
+        consensus_ratio = candidate_weight / total_weight
+        # Average detector confidence for winning class
+        avg_conf = candidate_weight / float(vote_counts[winning_candidate])
+        self.class_confidence = round(float(avg_conf), 4)
+
+        obs_count = len(self.class_observations)
+        if obs_count >= self.min_class_observations and consensus_ratio >= self.min_class_stability:
+            self.class_status = "stable"
+        else:
+            self.class_status = "tentative"
+
+    @property
+    def class_observation_count(self) -> int:
+        """Returns the number of class observations currently in history."""
+        return len(self.class_observations)
+
+    def get_class_votes(self) -> Dict[str, float]:
+        """Returns the dictionary of accumulated confidence weights per class in current history."""
+        votes = defaultdict(float)
+        for obs in self.class_observations:
+            votes[obs.class_name] += obs.confidence
+        return dict(votes)
+
+    def get_class_history(self) -> List[Dict[str, Any]]:
+        """Returns history of observations as a list of dictionaries."""
+        return [
+            {
+                "frame_idx": obs.frame_idx,
+                "class_name": obs.class_name,
+                "confidence": round(float(obs.confidence), 4),
+            }
+            for obs in self.class_observations
+        ]
 
     # -------------------------------------------------------------------------
     # Re-ID Embedding Management
@@ -345,6 +506,28 @@ class UnifiedVehiclePipeline:
         imgsz_plate: int = 1280,
         device: Optional[str] = None,
         output_dir: str = "runs/pipeline",
+        crop_confidence_threshold: float = 0.80,
+        enable_vehicle_crops: bool = True,
+        plate_crop_confidence_threshold: float = 0.50,
+        enable_plate_crops: bool = True,
+        job_id: Optional[str] = None,
+        evidence_base_dir: Union[str, Path] = "runs/vehicle_evidence",
+        enable_vlm: bool = False,
+        vlm_model_path: Union[str, Path] = DEFAULT_FLORENCE2_MODEL_PATH,
+        vlm_device: Optional[str] = None,
+        vlm_task: str = "<MORE_DETAILED_CAPTION>",
+        enable_collision_detection: bool = False,
+        class_history_len: int = 50,
+        min_class_observations: int = 3,
+        min_class_stability: float = 0.60,
+        class_hysteresis: float = 1.05,
+        min_plate_assoc_score: float = 0.45,
+        plate_ambiguity_margin: float = 0.08,
+        plate_horizontal_margin: float = 0.08,
+        plate_vertical_margin: float = 0.12,
+        plate_temporal_bonus_weight: float = 0.15,
+        plate_temporal_max_gap: int = 10,
+        plate_temporal_expiry: int = 30,
     ):
         self.vehicle_model_path = vehicle_model_path
         self.plate_model_path = plate_model_path
@@ -353,14 +536,104 @@ class UnifiedVehiclePipeline:
         self.vehicle_conf = float(vehicle_conf)
         self.plate_conf = float(plate_conf)
         self.ocr_conf = float(ocr_conf)
-        self.ocr_interval = int(ocr_interval)
-        self.reid_interval = int(reid_interval)
-        self.min_valid_observations = int(min_valid_observations)
+        self.ocr_interval = ocr_interval
+        self.reid_interval = reid_interval
+        self.min_valid_observations = min_valid_observations
         self.min_stability_score = float(min_stability_score)
-        self.imgsz_vehicle = int(imgsz_vehicle)
-        self.imgsz_plate = int(imgsz_plate)
+        self.imgsz_vehicle = imgsz_vehicle
+        self.imgsz_plate = imgsz_plate
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
+        self.crop_confidence_threshold = float(crop_confidence_threshold)
+        self.enable_vehicle_crops = enable_vehicle_crops
+        self.plate_crop_confidence_threshold = float(plate_crop_confidence_threshold)
+        self.enable_plate_crops = enable_plate_crops
+        self.evidence_base_dir = Path(evidence_base_dir)
+        self.enable_vlm = enable_vlm
+        self.vlm_model_path = Path(vlm_model_path)
+        self.vlm_device = vlm_device
+        self.vlm_task = vlm_task
+        self.enable_collision_detection = enable_collision_detection
+
+        # Vehicle Class Temporal Aggregation Parameters (Checkpoint 10-B)
+        self.class_history_len = class_history_len
+        self.min_class_observations = min_class_observations
+        self.min_class_stability = float(min_class_stability)
+        self.class_hysteresis = float(class_hysteresis)
+
+        # Plate-to-Vehicle Association Parameters (Checkpoint 10-C)
+        self.min_plate_assoc_score = float(min_plate_assoc_score)
+        self.plate_ambiguity_margin = float(plate_ambiguity_margin)
+        self.plate_horizontal_margin = float(plate_horizontal_margin)
+        self.plate_vertical_margin = float(plate_vertical_margin)
+        self.plate_temporal_bonus_weight = float(plate_temporal_bonus_weight)
+        self.plate_temporal_max_gap = plate_temporal_max_gap
+        self.plate_temporal_expiry = plate_temporal_expiry
+
+        # Resolve unique job_id for evidence persistence
+        if job_id:
+            resolved_job_id = job_id.strip()
+        else:
+            cand_name = self.output_dir.name
+            if cand_name and cand_name not in ("pipeline", "runs", ""):
+                resolved_job_id = cand_name
+            else:
+                resolved_job_id = f"JOB_{int(time.time())}"
+        self.job_id = resolved_job_id
+
+        # Initialize VehicleEvidenceCropper (Checkpoint 5)
+        if self.enable_vehicle_crops:
+            self.cropper: Optional[VehicleEvidenceCropper] = VehicleEvidenceCropper(
+                job_id=self.job_id,
+                output_base_dir=self.evidence_base_dir,
+                crop_confidence_threshold=self.crop_confidence_threshold,
+            )
+            logger.info(f"Vehicle Evidence Cropper initialized (job={self.job_id}, thresh={self.crop_confidence_threshold})")
+        else:
+            self.cropper = None
+
+        # Initialize PlateEvidenceCropper (Checkpoint 6)
+        if self.enable_plate_crops:
+            self.plate_cropper: Optional[PlateEvidenceCropper] = PlateEvidenceCropper(
+                job_id=self.job_id,
+                output_base_dir=self.evidence_base_dir,
+                crop_confidence_threshold=self.plate_crop_confidence_threshold,
+            )
+            logger.info(f"Plate Evidence Cropper initialized (job={self.job_id}, thresh={self.plate_crop_confidence_threshold})")
+        else:
+            self.plate_cropper = None
+
+        # Initialize Florence-2 VLM Analyzer (Checkpoint 8)
+        if self.enable_vlm:
+            self.vlm_analyzer: Optional[Florence2VLMAnalyzer] = Florence2VLMAnalyzer(
+                model_path=self.vlm_model_path,
+                device=self.vlm_device,
+                lazy_load=True,
+            )
+            logger.info(f"Florence-2 VLM Analyzer initialized (job={self.job_id}, lazy-load=True, task={self.vlm_task})")
+        else:
+            self.vlm_analyzer = None
+
+        # Initialize Collision Candidate Detector (Checkpoint 9)
+        if self.enable_collision_detection:
+            self.incident_detector: Optional[CollisionCandidateDetector] = CollisionCandidateDetector(
+                camera_id=self.job_id,
+            )
+            logger.info(f"Collision Candidate Detector initialized (job={self.job_id})")
+        else:
+            self.incident_detector = None
+
+        # Initialize Plate ↔ Vehicle Associator (Checkpoint 10-C)
+        self.plate_associator = PlateVehicleAssociator(
+            min_association_score=self.min_plate_assoc_score,
+            ambiguity_margin=self.plate_ambiguity_margin,
+            horizontal_margin=self.plate_horizontal_margin,
+            vertical_margin=self.plate_vertical_margin,
+            temporal_bonus_weight=self.plate_temporal_bonus_weight,
+            max_temporal_gap_frames=self.plate_temporal_max_gap,
+            temporal_expiry_frames=self.plate_temporal_expiry,
+        )
+        logger.info(f"Plate-to-Vehicle Associator initialized (min_score={self.min_plate_assoc_score}, ambiguity_margin={self.plate_ambiguity_margin})")
 
         # 1. Device Resolution (GPU for YOLO & Re-ID, CPU for OCR)
         if device is None:
@@ -429,41 +702,21 @@ class UnifiedVehiclePipeline:
     def associate_plates_to_vehicles(
         plates: List[Dict[str, Any]],
         vehicles: List[Dict[str, Any]],
+        frame_idx: int = 0,
+        associator: Optional[PlateVehicleAssociator] = None,
     ) -> List[Tuple[Dict[str, Any], Optional[int]]]:
         """
-        Geometrically associates detected license plates with active vehicle tracks:
-        1. Plate center (cx, cy) is tested for containment within vehicle bounding boxes.
-        2. Exactly 1 vehicle containing center -> Direct association.
-        3. Multiple vehicles containing center -> Maximum IoU disambiguation.
-        4. Zero vehicles containing center -> Unassociated (None).
+        Geometrically and temporally associates detected license plates with active vehicle tracks:
+        1. Evaluates scale-invariant Intersection-over-Plate (IoP) containment.
+        2. Applies normalized boundary distances, vertical bumper priors, horizontal centering,
+           and vehicle-to-plate scale plausibility.
+        3. Integrates temporal continuity bonus for established tracks with consistent positioning.
+        4. Gated ambiguity resolution rejects uncertain matches where candidates have near-equal scores.
+        5. Greedy conflict resolution prevents multiple plates in a frame from claiming the same vehicle.
         """
-        associations: List[Tuple[Dict[str, Any], Optional[int]]] = []
-
-        for plate in plates:
-            px1, py1, px2, py2 = plate["bbox"]
-            pcx = (px1 + px2) / 2.0
-            pcy = (py1 + py2) / 2.0
-
-            candidate_vehicles = []
-            for veh in vehicles:
-                vx1, vy1, vx2, vy2 = veh["bbox"]
-                if vx1 <= pcx <= vx2 and vy1 <= pcy <= vy2:
-                    candidate_vehicles.append(veh)
-
-            if len(candidate_vehicles) == 1:
-                associated_id = candidate_vehicles[0]["track_id"]
-            elif len(candidate_vehicles) > 1:
-                best_veh = max(
-                    candidate_vehicles,
-                    key=lambda v: compute_box_iou(plate["bbox"], v["bbox"])
-                )
-                associated_id = best_veh["track_id"]
-            else:
-                associated_id = None
-
-            associations.append((plate, associated_id))
-
-        return associations
+        if associator is not None:
+            return associator.associate(plates, vehicles, frame_idx=frame_idx)
+        return PlateVehicleAssociator.associate_static(plates, vehicles)
 
     def draw_annotations(
         self,
@@ -655,7 +908,7 @@ class UnifiedVehiclePipeline:
 
         writer = None
         if save_video:
-            fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+            fourcc = cv2.VideoWriter_fourcc(*"mp4v")  # type: ignore[attr-defined]
             writer = cv2.VideoWriter(str(out_video), fourcc, video_fps, (width, height))
             if not writer.isOpened():
                 cap.release()
@@ -668,6 +921,9 @@ class UnifiedVehiclePipeline:
         frame_idx = start_frame
         pipeline_start_time = time.perf_counter()
         rolling_fps = video_fps
+
+        if hasattr(self, "plate_associator") and self.plate_associator is not None:
+            self.plate_associator.reset()
 
         try:
             while True:
@@ -686,7 +942,7 @@ class UnifiedVehiclePipeline:
                 # 1. Vehicle Detection & ByteTrack
                 # -------------------------------------------------------------
                 t_det_start = time.perf_counter()
-                track_results = self.vehicle_model.track(
+                track_results: Any = self.vehicle_model.track(
                     source=frame,
                     persist=True,
                     tracker=self.tracker_arg,
@@ -699,7 +955,7 @@ class UnifiedVehiclePipeline:
                 # -------------------------------------------------------------
                 # 2. License Plate Detection
                 # -------------------------------------------------------------
-                plate_results = self.plate_model.predict(
+                plate_results: Any = self.plate_model.predict(
                     source=frame,
                     conf=self.plate_conf,
                     imgsz=self.imgsz_plate,
@@ -714,11 +970,11 @@ class UnifiedVehiclePipeline:
                 boxes_veh = track_results[0].boxes if len(track_results) > 0 else None
 
                 if boxes_veh is not None and len(boxes_veh) > 0:
-                    xyxy_v = boxes_veh.xyxy.cpu().numpy()
-                    classes_v = boxes_veh.cls.cpu().numpy().astype(int)
-                    confs_v = boxes_veh.conf.cpu().numpy()
+                    xyxy_v = boxes_veh.xyxy.cpu().numpy()  # type: ignore[union-attr]
+                    classes_v = boxes_veh.cls.cpu().numpy().astype(int)  # type: ignore[union-attr]
+                    confs_v = boxes_veh.conf.cpu().numpy()  # type: ignore[union-attr]
                     has_ids = boxes_veh.id is not None
-                    track_ids_v = boxes_veh.id.int().cpu().tolist() if has_ids else [-1] * len(boxes_veh)
+                    track_ids_v = boxes_veh.id.int().cpu().tolist() if has_ids else [-1] * len(boxes_veh)  # type: ignore[union-attr]
 
                     for b_idx in range(len(boxes_veh)):
                         tid = int(track_ids_v[b_idx])
@@ -741,12 +997,23 @@ class UnifiedVehiclePipeline:
                                 track_id=tid,
                                 vehicle_class=cname,
                                 first_seen_frame=frame_idx,
+                                class_history_len=self.class_history_len,
+                                min_class_observations=self.min_class_observations,
+                                min_class_stability=self.min_class_stability,
+                                class_hysteresis=self.class_hysteresis,
                             )
 
                         v_state = self.tracks[tid]
                         v_state.last_seen_frame = frame_idx
                         v_state.last_bbox = (vx1, vy1, vx2, vy2)
                         v_state.last_detector_conf = conf_val
+
+                        # Record class evidence observation (Checkpoint 10-B)
+                        v_state.add_class_observation(
+                            class_name=cname,
+                            confidence=conf_val,
+                            frame_idx=frame_idx,
+                        )
 
                         # Update motion trail
                         cx, cy = int((vx1 + vx2) / 2.0), int((vy1 + vy2) / 2.0)
@@ -755,10 +1022,26 @@ class UnifiedVehiclePipeline:
                         active_vehicles.append({
                             "track_id": tid,
                             "class_id": cid,
-                            "class_name": cname,
+                            "class_name": v_state.vehicle_class,
+                            "raw_class": cname,
                             "bbox": (vx1, vy1, vx2, vy2),
                             "conf": conf_val,
                         })
+
+                        # -----------------------------------------------------
+                        # 2.5 Vehicle Evidence Cropping (Raw frame, conf >= 0.80)
+                        # -----------------------------------------------------
+                        if self.cropper is not None:
+                            elapsed_sec = round((frame_idx - 1) / video_fps, 3) if video_fps > 0 else None
+                            self.cropper.evaluate_and_save_crop(
+                                frame=frame,
+                                track_id=tid,
+                                vehicle_class=v_state.vehicle_class,
+                                detector_confidence=conf_val,
+                                bbox=(vx1, vy1, vx2, vy2),
+                                frame_number=frame_idx,
+                                elapsed_video_seconds=elapsed_sec,
+                            )
 
                         # -----------------------------------------------------
                         # 3. OSNet-AIN Vehicle Re-ID Sampling
@@ -782,9 +1065,30 @@ class UnifiedVehiclePipeline:
                                 finally:
                                     self.metrics["reid_time_total"] += (time.perf_counter() - t_reid_start)
 
+                # -------------------------------------------------------------
+                # 3.5 Temporal Collision Candidate Detection (Checkpoint 9)
+                # -------------------------------------------------------------
+                if self.incident_detector is not None:
+                    try:
+                        elapsed_sec = round((frame_idx - 1) / video_fps, 3) if video_fps > 0 else None
+                        ev_crops = {}
+                        if self.cropper is not None:
+                            for t_id, c_data in self.cropper.best_crops.items():
+                                ev_crops[t_id] = c_data.get("crop_path")
+                        self.incident_detector.update(
+                            active_vehicles=active_vehicles,
+                            frame_number=frame_idx,
+                            timestamp=elapsed_sec,
+                            camera_id=self.job_id,
+                            evidence_crops=ev_crops,
+                        )
+                    except Exception as inc_err:
+                        logger.warning(f"Incident detection non-fatal error on frame {frame_idx}: {inc_err}")
+
                 # Parse detected license plates
                 detected_plates: List[Dict[str, Any]] = []
-                boxes_p = plate_results[0].boxes if len(plate_results) > 0 else None
+                plate_list: List[Any] = list(plate_results)
+                boxes_p = plate_list[0].boxes if len(plate_list) > 0 else None
 
                 if boxes_p is not None and len(boxes_p) > 0:
                     xyxy_p = boxes_p.xyxy.cpu().numpy()
@@ -805,11 +1109,34 @@ class UnifiedVehiclePipeline:
                         self.metrics["plate_detections"] += 1
 
                 # -------------------------------------------------------------
-                # 4. Geometric Plate ↔ Vehicle Association
+                # 4. Geometric & Temporal Plate ↔ Vehicle Association (Checkpoint 10-C)
                 # -------------------------------------------------------------
                 associated_pairs = self.associate_plates_to_vehicles(
-                    detected_plates, active_vehicles
+                    detected_plates, active_vehicles, frame_idx=frame_idx, associator=self.plate_associator
                 )
+
+                # -------------------------------------------------------------
+                # 4.5 Number Plate Evidence Cropping (Raw frame, plate det conf >= plate_crop_confidence_threshold)
+                # -------------------------------------------------------------
+                if self.plate_cropper is not None:
+                    elapsed_sec = round((frame_idx - 1) / video_fps, 3) if video_fps > 0 else None
+                    for plate_item, assoc_tid in associated_pairs:
+                        p_bbox = plate_item["bbox"]
+                        p_conf = plate_item["conf"]
+                        t_state = self.tracks.get(assoc_tid) if assoc_tid is not None else None
+                        init_ocr_txt = t_state.plate_text if t_state else None
+                        init_ocr_conf = t_state.best_ocr_confidence if t_state else None
+
+                        self.plate_cropper.evaluate_and_save_crop(
+                            frame=frame,
+                            plate_bbox=p_bbox,
+                            plate_detector_confidence=p_conf,
+                            frame_number=frame_idx,
+                            associated_track_id=assoc_tid,
+                            ocr_text=init_ocr_txt,
+                            ocr_confidence=init_ocr_conf,
+                            elapsed_video_seconds=elapsed_sec,
+                        )
 
                 # -------------------------------------------------------------
                 # 5. License Plate OCR Sampling & Temporal Voting
@@ -842,6 +1169,12 @@ class UnifiedVehiclePipeline:
 
                                 if clean_txt:
                                     self.metrics["ocr_successful"] += 1
+                                    if self.plate_cropper is not None:
+                                        self.plate_cropper.update_plate_ocr_metadata(
+                                            associated_track_id=assoc_track_id,
+                                            ocr_text=clean_txt,
+                                            ocr_confidence=ocr_c,
+                                        )
 
                                 obs = OCRObservation(
                                     frame_idx=frame_idx,
@@ -928,6 +1261,17 @@ class UnifiedVehiclePipeline:
             else 0.0
         )
 
+        # -------------------------------------------------------------
+        # Optional Isolated VLM Evidence Analysis Stage (Checkpoint 8)
+        # -------------------------------------------------------------
+        vlm_results: List[Dict[str, Any]] = []
+        if self.enable_vlm and self.vlm_analyzer is not None:
+            logger.info("Executing post-inference VLM evidence analysis...")
+            try:
+                vlm_results = self.analyze_evidence_with_vlm()
+            except Exception as vlm_err:
+                logger.warning(f"VLM evidence analysis encountered an error: {vlm_err}")
+
         telemetry_payload = {
             "metadata": {
                 "source": str(source_path),
@@ -954,8 +1298,22 @@ class UnifiedVehiclePipeline:
                 "vehicle_conf_threshold": self.vehicle_conf,
                 "plate_conf_threshold": self.plate_conf,
                 "ocr_conf_threshold": self.ocr_conf,
+                "vehicle_crop_confidence_threshold": self.crop_confidence_threshold,
+                "plate_crop_confidence_threshold": self.plate_crop_confidence_threshold,
                 "min_valid_observations": self.min_valid_observations,
                 "min_stability_score": self.min_stability_score,
+                "class_history_len": self.class_history_len,
+                "min_class_observations": self.min_class_observations,
+                "min_class_stability": self.min_class_stability,
+                "class_hysteresis": self.class_hysteresis,
+                "min_plate_assoc_score": self.min_plate_assoc_score,
+                "plate_ambiguity_margin": self.plate_ambiguity_margin,
+                "plate_horizontal_margin": self.plate_horizontal_margin,
+                "plate_vertical_margin": self.plate_vertical_margin,
+                "plate_temporal_bonus_weight": self.plate_temporal_bonus_weight,
+                "enable_vlm": self.enable_vlm,
+                "vlm_task": self.vlm_task if self.enable_vlm else None,
+                "enable_collision_detection": self.enable_collision_detection,
             },
             "summary_statistics": {
                 "total_vehicle_tracks": total_tracks_count,
@@ -967,13 +1325,33 @@ class UnifiedVehiclePipeline:
                 "unknown_plate_tracks": unknown_tracks,
                 "total_plate_detections": self.metrics["plate_detections"],
                 "total_plate_associations": self.metrics["plate_associations"],
+                "plate_association_stats": self.plate_associator.stats if hasattr(self, "plate_associator") else {},
                 "total_ocr_attempts": self.metrics["ocr_attempts"],
                 "successful_ocr_reads": self.metrics["ocr_successful"],
                 "average_ocr_latency_ms": round(avg_ocr_ms, 2),
                 "average_reid_latency_ms": round(avg_reid_ms, 2),
+                "total_vehicle_crops": len(self.cropper.best_crops) if self.cropper else 0,
+                "total_plate_crops": len(self.plate_cropper.best_crops) if self.plate_cropper else 0,
+                "plate_crop_stats": self.plate_cropper.stats if self.plate_cropper else {},
+                "total_class_switches": sum(track.class_switches for track in self.tracks.values()),
+                "tracks_with_class_switches": sum(1 for track in self.tracks.values() if track.class_switches > 0),
+                "stable_class_tracks": sum(1 for track in self.tracks.values() if track.class_status == "stable"),
+                "tentative_class_tracks": sum(1 for track in self.tracks.values() if track.class_status == "tentative"),
+                "vlm_analyses_performed": len(vlm_results),
+                "possible_collisions_detected": len(self.incident_detector.get_events()) if self.incident_detector else 0,
             },
+            "vehicle_evidence": self.cropper.get_evidence_records() if self.cropper else [],
+            "plate_evidence": self.plate_cropper.get_plate_evidence_records() if self.plate_cropper else [],
+            "vlm_evidence_analysis": vlm_results,
+            "incident_events": self.incident_detector.get_events() if self.incident_detector else [],
             "vehicle_tracks": unified_records,
         }
+
+        # Flush evidence manifests
+        if self.cropper is not None:
+            self.cropper.save_manifest()
+        if self.plate_cropper is not None:
+            self.plate_cropper.save_manifest()
 
         # Write output JSON
         with open(out_json, "w", encoding="utf-8") as jf:
@@ -981,6 +1359,65 @@ class UnifiedVehiclePipeline:
 
         logger.info(f"Unified tracking finished. Telemetry written to: {out_json}")
         return telemetry_payload
+
+    def analyze_evidence_with_vlm(self) -> List[Dict[str, Any]]:
+        """
+        Post-inference isolated analysis stage (Checkpoint 8).
+        Generates granular Florence-2 captions for finalized vehicle and plate crops.
+        Runs strictly after video tracking has concluded, preserving tracking throughput.
+        """
+        if not self.enable_vlm or self.vlm_analyzer is None:
+            return []
+
+        results = []
+        # 1. Analyze finalized vehicle crops
+        if self.cropper is not None:
+            for track_id, crop_data in self.cropper.best_crops.items():
+                crop_path = crop_data.get("crop_path")
+                if crop_path and Path(crop_path).exists():
+                    try:
+                        vlm_out = self.vlm_analyzer.analyze_vehicle_crop(
+                            image_input=Path(crop_path),
+                            track_id=track_id,
+                            vehicle_class=crop_data.get("vehicle_class"),
+                            task=self.vlm_task,
+                        )
+                        desc_raw = vlm_out.get("description")
+                        desc = str(desc_raw).strip() if desc_raw is not None else None
+                        lat_ms = vlm_out.get("inference_time_ms")
+                        self.cropper.update_vlm_metadata(track_id=track_id, vlm_description=desc, latency_ms=lat_ms)
+                        results.append(vlm_out)
+                    except Exception as e:
+                        logger.warning(f"VLM analysis failed for vehicle track {track_id}: {e}")
+
+        # 2. Analyze finalized plate crops (if any exist)
+        if self.plate_cropper is not None:
+            for cand_key, p_crop_data in self.plate_cropper.best_crops.items():
+                p_path = p_crop_data.get("crop_path") or p_crop_data.get("plate_crop_path")
+                if p_path and Path(p_path).exists():
+                    try:
+                        p_vlm_out = self.vlm_analyzer.analyze_plate_crop(
+                            image_input=Path(p_path),
+                            associated_track_id=p_crop_data.get("associated_track_id"),
+                            plate_detector_confidence=p_crop_data.get("plate_detector_confidence"),
+                            ocr_confidence=p_crop_data.get("ocr_confidence"),
+                            task=self.vlm_task,
+                        )
+                        p_desc_raw = p_vlm_out.get("description")
+                        p_desc = str(p_desc_raw).strip() if p_desc_raw is not None else None
+                        p_lat_ms = p_vlm_out.get("inference_time_ms")
+                        self.plate_cropper.update_vlm_metadata(candidate_key=cand_key, vlm_description=p_desc, latency_ms=p_lat_ms)
+                        results.append(p_vlm_out)
+                    except Exception as e:
+                        logger.warning(f"VLM analysis failed for plate candidate {cand_key}: {e}")
+
+        # Final flush to evidence.json with VLM descriptions
+        if self.cropper is not None:
+            self.cropper.save_manifest()
+        if self.plate_cropper is not None:
+            self.plate_cropper.save_manifest()
+
+        return results
 
 
 def main():
@@ -1000,8 +1437,16 @@ def main():
     parser.add_argument("--reid-interval", type=int, default=10, help="Re-ID interval in frames")
     parser.add_argument("--min-valid-obs", type=int, default=3, help="Min valid obs for stable plate")
     parser.add_argument("--min-stability", type=float, default=0.70, help="Min stability score for stable plate")
+    parser.add_argument("--class-history-len", type=int, default=50, help="Max history observations for vehicle class voting")
+    parser.add_argument("--min-class-obs", type=int, default=3, help="Min observations for stable vehicle class")
+    parser.add_argument("--min-class-stability", type=float, default=0.60, help="Min consensus ratio for stable vehicle class")
     parser.add_argument("--output-dir", type=str, default="runs/pipeline", help="Output directory")
+    parser.add_argument("--job-id", type=str, default=None, help="Explicit job identifier for evidence collection")
     parser.add_argument("--max-frames", type=int, default=None, help="Optional max frames to process")
+    parser.add_argument("--plate-crop-conf", type=float, default=0.50, help="Plate evidence crop confidence threshold (default: 0.50)")
+    parser.add_argument("--min-plate-assoc-score", type=float, default=0.45, help="Min score for plate-vehicle association (CP10-C)")
+    parser.add_argument("--plate-ambiguity-margin", type=float, default=0.08, help="Ambiguity margin for competing plate matches (CP10-C)")
+    parser.add_argument("--enable-collision-detection", action="store_true", default=False, help="Enable temporal collision candidate detector")
 
     args = parser.parse_args()
 
@@ -1017,7 +1462,15 @@ def main():
         reid_interval=args.reid_interval,
         min_valid_observations=args.min_valid_obs,
         min_stability_score=args.min_stability,
+        class_history_len=args.class_history_len,
+        min_class_observations=args.min_class_obs,
+        min_class_stability=args.min_class_stability,
+        min_plate_assoc_score=args.min_plate_assoc_score,
+        plate_ambiguity_margin=args.plate_ambiguity_margin,
         output_dir=args.output_dir,
+        job_id=args.job_id,
+        plate_crop_confidence_threshold=args.plate_crop_conf,
+        enable_collision_detection=args.enable_collision_detection,
     )
 
     results = pipeline.process_video(
@@ -1045,6 +1498,10 @@ def main():
     print(f"Stable Plates:            {stats['stable_plate_tracks']}")
     print(f"Tentative Plates:         {stats['tentative_plate_tracks']}")
     print(f"Unknown Tracks:           {stats['unknown_plate_tracks']}")
+    print(f"Tracks with Class Switch: {stats.get('tracks_with_class_switches', 0)}")
+    print(f"Total Class Switches:     {stats.get('total_class_switches', 0)}")
+    print(f"Stable Class Tracks:      {stats.get('stable_class_tracks', 0)}")
+    print(f"Possible Collisions:      {stats.get('possible_collisions_detected', 0)}")
     print("=" * 70)
 
 

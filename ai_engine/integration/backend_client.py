@@ -5,16 +5,16 @@ outputs to the FastAPI backend via REST APIs.
 """
 import os
 import logging
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Union
 try:
     import httpx as http_lib
     _USE_HTTPX = True
 except ImportError:
     try:
-        import requests as http_lib
+        import requests as http_lib  # type: ignore[no-redef]
         _USE_HTTPX = False
     except ImportError:
-        http_lib = None
+        http_lib = None  # type: ignore[assignment]
         _USE_HTTPX = False
 
 logger = logging.getLogger("NETRABackendClient")
@@ -30,7 +30,7 @@ class NETRABackendClient:
         ).rstrip("/")
         self.timeout = timeout
         if _USE_HTTPX:
-            self.client = http_lib.Client(
+            self.client = http_lib.Client(  # type: ignore[union-attr]
                 timeout=timeout,
                 headers={
                     "Content-Type": "application/json",
@@ -38,7 +38,7 @@ class NETRABackendClient:
                 }
             )
         elif http_lib is not None:
-            self.client = http_lib.Session()
+            self.client = http_lib.Session()  # type: ignore[union-attr]
             self.client.headers.update({
                 "Content-Type": "application/json",
                 "User-Agent": "NETRA-AI-Engine-Ingest/1.0",

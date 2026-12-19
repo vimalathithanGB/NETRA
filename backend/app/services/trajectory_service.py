@@ -1,13 +1,37 @@
 """Vehicle trajectory query and reconstruction service."""
 from typing import Optional, List
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.models.entities import VehicleTrajectory, TrajectorySegment, Camera, VehicleObservation, GlobalVehicle
 from app.schemas.frontend import VehicleTrajectoryResponse, VehicleDetectionResponse
 
 
+_KNOWN_SEED_GV_IDS = {
+    "GV-TN-38-AB1234",
+    "GV-DL-04-C8891",
+    "GV-HR-26-DK5092",
+    "GV-UP-16-F3301",
+}
+
+
 def _normalize_plate(plate: str) -> str:
     return (plate or "").replace(" ", "").replace("-", "").replace("_", "").upper()
+
+
+CAMERA_ID_ALIASES = {
+    "CAM-001": "CAM_01",
+    "CAM_001": "CAM_01",
+    "CAM-1": "CAM_01",
+    "CAM_1": "CAM_01",
+}
+
+
+def _resolve_cam(cameras_map: dict, cid: str) -> Optional[Camera]:
+    if not cid:
+        return None
+    canonical = CAMERA_ID_ALIASES.get(cid, cid)
+    return cameras_map.get(canonical) or cameras_map.get(cid)
 
 
 def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[VehicleTrajectoryResponse]:
@@ -19,33 +43,40 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
     if not norm:
         return None
 
-    # Search in trajectories matching normalized plate or global_vehicle_id
-    # Also resolve plate to global_vehicle_id if plate is tracked on GlobalVehicle or VehicleObservation
-    matched_gv_ids = set()
-    gvs = db.execute(select(GlobalVehicle).where(GlobalVehicle.plate_text.isnot(None))).scalars().all()
-    for gv in gvs:
-        if _normalize_plate(gv.plate_text) == norm:
-            matched_gv_ids.add(_normalize_plate(gv.global_vehicle_id))
+    try:
+        # Search in trajectories matching normalized plate or global_vehicle_id
+        # Also resolve plate to global_vehicle_id if plate is tracked on GlobalVehicle or VehicleObservation
+        matched_gv_ids = set()
+        gvs = db.execute(select(GlobalVehicle).where(GlobalVehicle.plate_text.isnot(None))).scalars().all()
+        for gv in gvs:
+            if _normalize_plate(gv.plate_text) == norm:
+                matched_gv_ids.add(_normalize_plate(gv.global_vehicle_id))
 
-    obs_plates = db.execute(select(VehicleObservation).where(VehicleObservation.plate_text.isnot(None))).scalars().all()
-    for obs in obs_plates:
-        if _normalize_plate(obs.plate_text) == norm and obs.global_vehicle_id:
-            matched_gv_ids.add(_normalize_plate(obs.global_vehicle_id))
+        obs_plates = db.execute(select(VehicleObservation).where(VehicleObservation.plate_text.isnot(None))).scalars().all()
+        for obs in obs_plates:
+            if _normalize_plate(obs.plate_text) == norm and obs.global_vehicle_id:
+                matched_gv_ids.add(_normalize_plate(obs.global_vehicle_id))
 
-    trajectories = db.execute(select(VehicleTrajectory)).scalars().all()
-    target_traj: Optional[VehicleTrajectory] = None
-    for t in trajectories:
-        t_plate_norm = _normalize_plate(t.plate_text) if t.plate_text else None
-        t_gv_norm = _normalize_plate(t.global_vehicle_id) if t.global_vehicle_id else None
-        if t_plate_norm == norm or t_gv_norm == norm or (t_gv_norm and t_gv_norm in matched_gv_ids):
-            target_traj = t
-            break
+        trajectories = db.execute(select(VehicleTrajectory)).scalars().all()
+        target_traj: Optional[VehicleTrajectory] = None
+        for t in trajectories:
+            t_plate_norm = _normalize_plate(t.plate_text) if t.plate_text else None
+            t_gv_norm = _normalize_plate(t.global_vehicle_id) if t.global_vehicle_id else None
+            if t_plate_norm == norm or t_gv_norm == norm or (t_gv_norm and t_gv_norm in matched_gv_ids):
+                target_traj = t
+                break
 
-    if not target_traj:
-        return None
+        if not target_traj:
+            return None
 
-    # Fetch camera map for fast lookup
-    cameras = {c.id: c for c in db.execute(select(Camera)).scalars().all()}
+        # Fetch camera map for fast lookup
+        cameras = {c.id: c for c in db.execute(select(Camera)).scalars().all()}
+
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable while loading vehicle trajectory.",
+        ) from exc
 
     detections: List[VehicleDetectionResponse] = []
     # If trajectory has segments, build detections from segments
@@ -53,8 +84,8 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
         # Sort segments by id/created_at
         sorted_segs = sorted(target_traj.segments, key=lambda s: s.id)
         for idx, seg in enumerate(sorted_segs):
-            from_cam = cameras.get(seg.from_camera)
-            to_cam = cameras.get(seg.to_camera)
+            from_cam = _resolve_cam(cameras, seg.from_camera)
+            to_cam = _resolve_cam(cameras, seg.to_camera)
 
             if idx == 0 and from_cam:
                 detections.append(
@@ -63,12 +94,14 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
                         cameraName=from_cam.name,
                         latitude=from_cam.latitude,
                         longitude=from_cam.longitude,
-                        timestamp=seg.from_timestamp or "14:00:00",
+                        timestamp=seg.from_timestamp,
                         plate=target_traj.plate_text or plate_text,
                         vehicleType=target_traj.vehicle_class,
-                        confidence=99.2,
-                        direction=seg.direction or "North",
-                        speed=f"{int(seg.average_speed_kmh)} km/h" if seg.average_speed_kmh else "45 km/h",
+                        confidence=None,
+                        confidence_scale="unavailable",
+                        direction=seg.direction,
+                        speed=None,
+                        speed_is_estimated=False,
                     )
                 )
 
@@ -79,12 +112,14 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
                         cameraName=to_cam.name,
                         latitude=to_cam.latitude,
                         longitude=to_cam.longitude,
-                        timestamp=seg.to_timestamp or "14:15:00",
+                        timestamp=seg.to_timestamp,
                         plate=target_traj.plate_text or plate_text,
                         vehicleType=target_traj.vehicle_class,
-                        confidence=99.0,
-                        direction=seg.direction or "North-East",
-                        speed=f"{int(seg.average_speed_kmh)} km/h" if seg.average_speed_kmh else "50 km/h",
+                        confidence=None,
+                        confidence_scale="unavailable",
+                        direction=seg.direction,
+                        speed=None,
+                        speed_is_estimated=False,
                     )
                 )
 
@@ -102,28 +137,46 @@ def get_vehicle_trajectory_by_plate(db: Session, plate_text: str) -> Optional[Ve
                 seq_cams.append(c)
 
     for idx, cam_id in enumerate(seq_cams):
-        if cam_id not in existing_cam_ids and cam_id in cameras:
-            cam = cameras[cam_id]
+        cam = _resolve_cam(cameras, cam_id)
+        if cam and cam.id not in existing_cam_ids:
             detections.append(
                 VehicleDetectionResponse(
                     cameraId=cam.id,
                     cameraName=cam.name,
                     latitude=cam.latitude,
                     longitude=cam.longitude,
-                    timestamp=f"14:{20 + idx * 5:02d}:00",
+                    timestamp=None,
                     plate=target_traj.plate_text or plate_text,
                     vehicleType=target_traj.vehicle_class,
-                    confidence=99.0,
-                    direction="North-East",
-                    speed=f"{int(target_traj.average_speed_kmh)} km/h" if target_traj.average_speed_kmh else "48 km/h",
+                    confidence=None,
+                    confidence_scale="unavailable",
+                    direction=None,
+                    speed=None,
+                    speed_is_estimated=False,
                 )
             )
-            existing_cam_ids.add(cam_id)
+            existing_cam_ids.add(cam.id)
+
+    uses_sim_cam = any(
+        (c := _resolve_cam(cameras, d.cameraId)) is not None and (c.road_name or "").upper().startswith("SIMULATED_")
+        for d in detections
+    )
+    if (target_traj.global_vehicle_id in _KNOWN_SEED_GV_IDS) or uses_sim_cam:
+        data_origin = "simulated"
+        is_simulated: Optional[bool] = True
+    else:
+        data_origin = "unknown"
+        is_simulated = None
 
     return VehicleTrajectoryResponse(
         plate=target_traj.plate_text or plate_text,
         status="Active Track",
-        totalDistanceKm=round(target_traj.total_distance_meters / 1000.0, 1),
-        avgSpeedKmH=round(target_traj.average_speed_kmh, 1),
+        totalDistanceKm=round(target_traj.total_distance_meters / 1000.0, 1) if target_traj.total_distance_meters else None,
+        avgSpeedKmH=None,
+        speed_is_estimated=False,
+        storage_source="database",
+        data_origin=data_origin,
+        is_simulated=is_simulated,
+        provenance=data_origin,
         detections=detections,
     )

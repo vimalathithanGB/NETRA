@@ -179,7 +179,7 @@ def instrument_pipeline(pipeline: UnifiedVehiclePipeline, profiler: PipelineProf
             torch.cuda.synchronize()
         t1 = time.perf_counter()
 
-        num_boxes = len(res[0].boxes) if len(res) > 0 and res[0].boxes is not None else 0
+        num_boxes = len(res[0].boxes) if len(res) > 0 and res[0].boxes is not None else 0  # type: ignore[arg-type, index]
         profiler.record_plate_yolo(t1 - t0, num_boxes)
         return res
 
@@ -282,7 +282,7 @@ def get_hardware_info() -> Dict[str, Any]:
         if has_cuda
         else 0.0
     )
-    cuda_ver = torch.version.cuda if has_cuda else "N/A"
+    cuda_ver = torch.version.cuda if has_cuda else "N/A"  # type: ignore[attr-defined]
 
     import paddleocr
     import ultralytics
@@ -385,7 +385,7 @@ def execute_profiling(
 
     t_pipe_start = time.perf_counter()
     pipe_result = pipeline.process_video(
-        video_source=str(video_path),
+        video_source=video_path,
         output_video_path=str(baseline_video_out),
         output_json_path=str(baseline_json_out),
         save_video=True,

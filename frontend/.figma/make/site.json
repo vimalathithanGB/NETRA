@@ -1,0 +1,10 @@
+{
+  "description": "Monitor traffic cameras, review number plate detections, track vehicles across locations, and analyze video in one dashboard for traffic operations teams.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

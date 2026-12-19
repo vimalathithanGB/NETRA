@@ -83,6 +83,7 @@ class VehicleTrackInput(BaseModel):
 class CameraTracksIngest(BaseModel):
     """Payload for camera track batch ingestion."""
     camera_id: str = Field(..., description="Camera identifier where tracks were captured")
+    job_id: Optional[str] = Field(None, description="Optional processing job ID for idempotent job-scoped ingestion")
     tracks: List[VehicleTrackInput] = Field(..., min_length=1, description="List of detected vehicle tracks")
 
     model_config = ConfigDict(extra="forbid")
